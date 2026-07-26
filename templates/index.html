@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IndicLearn AI – Learn 22 Indian Languages</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    body{font-family:'Poppins',sans-serif;}
+    .feature-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px;}
+    .feature-card{background:white;border-radius:16px;padding:28px;border:1px solid var(--border);box-shadow:0 2px 12px rgba(0,0,0,.06);transition:all .25s;}
+    .feature-card:hover{transform:translateY(-4px);box-shadow:0 8px 28px rgba(0,0,0,.1);}
+    .feature-icon{font-size:2rem;margin-bottom:14px;}
+    .feature-card h3{font-size:1rem;font-weight:700;margin-bottom:8px;color:var(--text);}
+    .feature-card p{font-size:.85rem;color:var(--muted);line-height:1.6;}
+    .lang-pill{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:white;border-radius:50px;text-decoration:none;color:var(--text);font-weight:600;font-size:.88rem;transition:all .2s;border-width:2px;border-style:solid;}
+    .lang-pill:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,0,0,.1);}
+    .steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;text-align:center;}
+    .step-card{padding:28px 20px;}
+    .step-num{width:48px;height:48px;border-radius:50%;background:var(--gradient);color:white;font-size:1.2rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;}
+    .step-card h4{font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:8px;}
+    .step-card p{font-size:.82rem;color:var(--muted);line-height:1.6;}
+  </style>
+</head>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const loginBtn = document.getElementById("loginBtnNav");
+    const logoutBtn = document.getElementById("logoutBtnNav");
+
+    const user = localStorage.getItem("indiclearn_user");
+
+    if (user) {
+        loginBtn.style.display = "none";
+        logoutBtn.style.display = "inline-block";
+    } else {
+        loginBtn.style.display = "inline-block";
+        logoutBtn.style.display = "none";
+    }
+
+    logoutBtn.addEventListener("click", function () {
+
+        localStorage.removeItem("indiclearn_user");
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("refresh_token");
+
+        alert("Logged out successfully!");
+
+        window.location.href = "/";
+    });
+
+});
+</script>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="{{ url_for('home') }}" class="nav-logo">
+      <div class="logo-icon">🪔</div>IndicLearn <span>AI</span>
+    </a>
+    <div class="nav-links">
+      <a href="{{ url_for('home') }}" class="active">Home</a>
+      <a href="{{ url_for('language') }}">Languages</a>
+      <a href="{{ url_for('learn') }}">Learn</a>
+      <a href="{{ url_for('quiz') }}">Quiz</a>
+      <a href="{{ url_for('progress') }}">Progress</a>
+      <a href="{{ url_for('vocab_chat') }}">Vocabulary</a>
+    </div>
+    <div class="nav-btns">
+    <a href="{{ url_for('login') }}" class="btn btn-outline" id="loginBtnNav">
+        Login
+    </a>
+
+    <button class="btn btn-outline" id="logoutBtnNav" style="display:none;">
+        Logout
+    </button>
+
+    <a href="{{ url_for('language') }}" class="btn btn-primary">
+        Start Free →
+    </a>
+
+    <button class="hamburger" onclick="toggleMenu()">☰</button>
+</div>
+  </div>
+  <div id="mobileMenu" style="display:none;background:white;border-top:1px solid var(--border);padding:16px 24px;">
+    <a href="{{ url_for('home') }}" style="display:block;padding:10px;font-weight:600;">🏠 Home</a>
+    <a href="{{ url_for('language') }}" style="display:block;padding:10px;font-weight:600;">🌍 Languages</a>
+    <a href="{{ url_for('learn') }}" style="display:block;padding:10px;font-weight:600;">📚 Learn</a>
+    <a href="{{ url_for('quiz') }}" style="display:block;padding:10px;font-weight:600;">🎯 Quiz</a>
+    <a href="{{ url_for('progress') }}" style="display:block;padding:10px;font-weight:600;">📊 Progress</a>
+    <a href="{{ url_for('vocab_chat') }}" style="display:block;padding:10px;font-weight:600;color:var(--primary);">💬 Vocabulary AI</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">🇮🇳 All 22 Constitutional Indian Languages</div>
+    <h1>Learn Indian Languages<br/>with <span>AI Power</span></h1>
+    <p>Master vocabulary, grammar and conversation in Tamil, Hindi, Telugu, Kannada, Malayalam and 17 more languages — guided by your personal AI tutor.</p>
+    <div class="hero-btns">
+      <a href="{{ url_for('language') }}" class="btn btn-primary" style="font-size:1rem;padding:14px 32px;">🚀 Start Learning Free</a>
+      <a href="{{ url_for('vocab_chat') }}" class="btn btn-outline" style="color:white;border-color:rgba(255,255,255,.35);font-size:1rem;padding:14px 32px;">💬 Try Vocab AI</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num">22</div>
+        <div class="hero-stat-label">Languages</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">30</div>
+        <div class="hero-stat-label">Lessons</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">300+</div>
+        <div class="hero-stat-label">Vocabulary Words</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">AI</div>
+        <div class="hero-stat-label">Powered Tutor</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY INDICLEARN — FEATURES -->
+<section style="padding:80px 0;background:var(--surface);">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:48px;">
+      <div class="section-label">Why IndicLearn?</div>
+      <h2 class="section-title">Everything you need to <span>learn Indian languages</span></h2>
+    </div>
+    <div class="feature-grid">
+
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <h3>AI Vocabulary Tutor</h3>
+        <p>Search any word and get instant native script translation, pronunciation, and example sentences powered by Claude AI.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">📚</div>
+        <h3>Structured Lessons</h3>
+        <p>30 lessons across Beginner, Intermediate and Advanced levels. Each lesson has 10 unique vocabulary words.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">🎯</div>
+        <h3>Interactive Quiz</h3>
+        <p>Test your knowledge with language-specific quizzes. Track your score and earn XP points.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">🔊</div>
+        <h3>Pronunciation Guide</h3>
+        <p>Every word comes with romanized pronunciation and audio playback to help you speak correctly.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Progress Tracking</h3>
+        <p>Track your XP, streaks, completed lessons and earned badges on your personalized dashboard.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">🌍</div>
+        <h3>22 Languages</h3>
+        <p>All constitutionally scheduled Indian languages including Tamil, Hindi, Telugu, Kannada, Malayalam, Bengali and more.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- LANGUAGES PREVIEW -->
+<section style="padding:80px 0;background:var(--bg);">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:40px;">
+      <div class="section-label">Languages</div>
+      <h2 class="section-title">Start with any of <span>22 languages</span></h2>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-bottom:32px;">
+
+      <a href="{{ url_for('language') }}" class="lang-pill" style="border-color:#9C27B020;" onmouseover="this.style.borderColor='#9C27B0';this.style.color='#9C27B0'" onmouseout="this.style.borderColor='#9C27B020';this.style.color='var(--text)'">☀️ Tamil</a>
+      <a href="{{ url_for('language') }}" class="lang-pill" style="border-color:#FF6B3520;" onmouseover="this.style.borderColor='#FF6B35';this.style.color='#FF6B35'" onmouseout="this.style.borderColor='#FF6B3520';this.style.color='var(--text)'">🔶 Hindi</a>
+      <a href="{{ url_for('language') }}" class="lang-pill" style="border-color:#2196F320;" onmouseover="this.style.borderColor='#2196F3';this.style.color='#2196F3'" onmouseout="this.style.borderColor='#2196F320';this.style.color='var(--text)'">💎 Telugu</a>
+      <a href="{{ url_for('language') }}" class="lang-pill" style="border-color:#F4433620;" onmouseover="this.style.borderColor='#F44336';this.style.color='#F44336'" onmouseout="this.style.borderColor='#F4433620';this.style.color='var(--text)'">🌺 Kannada</a>
+      <a href="{{ url_for('language') }}" class="lang-pill" style="border-color:#00968820;" onmouseover="this.style.borderColor='#009688';this.style.color='#009688'" onmouseout="this.style.borderColor='#00968820';this.style.color='var(--text)'">🌴 Malayalam</a>
+      <a href="{{ url_for('language') }}" class="lang-pill" style="border-color:#4CAF5020;" onmouseover="this.style.borderColor='#4CAF50';this.style.color='#4CAF50'" onmouseout="this.style.borderColor='#4CAF5020';this.style.color='var(--text)'">🌸 Bengali</a>
+      <a href="{{ url_for('language') }}" class="lang-pill" style="border-color:#FF980020;" onmouseover="this.style.borderColor='#FF9800';this.style.color='#FF9800'" onmouseout="this.style.borderColor='#FF980020';this.style.color='var(--text)'">⚔️ Marathi</a>
+      <a href="{{ url_for('language') }}" class="lang-pill" style="border-color:#00BCD420;" onmouseover="this.style.borderColor='#00BCD4';this.style.color='#00BCD4'" onmouseout="this.style.borderColor='#00BCD420';this.style.color='var(--text)'">🪔 Gujarati</a>
+      <a href="{{ url_for('language') }}" class="lang-pill" style="border-color:#FF572220;" onmouseover="this.style.borderColor='#FF5722';this.style.color='#FF5722'" onmouseout="this.style.borderColor='#FF572220';this.style.color='var(--text)'">🌾 Punjabi</a>
+      <a href="{{ url_for('language') }}" class="lang-pill" style="border-color:#3F51B520;" onmouseover="this.style.borderColor='#3F51B5';this.style.color='#3F51B5'" onmouseout="this.style.borderColor='#3F51B520';this.style.color='var(--text)'">🌙 Urdu</a>
+      <a href="{{ url_for('language') }}" class="lang-pill" style="border-color:#8BC34A20;" onmouseover="this.style.borderColor='#8BC34A';this.style.color='#8BC34A'" onmouseout="this.style.borderColor='#8BC34A20';this.style.color='var(--text)'">🎭 Odia</a>
+      <a href="{{ url_for('language') }}" class="lang-pill" style="border-color:#FFC10720;" onmouseover="this.style.borderColor='#FFC107';this.style.color='#FFC107'" onmouseout="this.style.borderColor='#FFC10720';this.style.color='var(--text)'">🕉️ Sanskrit</a>
+
+      <a href="{{ url_for('language') }}" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:linear-gradient(135deg,#FF6B35,#FF9A6C);border:none;border-radius:50px;text-decoration:none;color:white;font-weight:700;font-size:.88rem;">+10 more →</a>
+    </div>
+    <div style="text-align:center;">
+      <a href="{{ url_for('language') }}" class="btn btn-primary">View All 22 Languages →</a>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section style="padding:80px 0;background:var(--surface);">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:48px;">
+      <div class="section-label">How It Works</div>
+      <h2 class="section-title">Start learning in <span>3 simple steps</span></h2>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h4>Choose a Language</h4>
+        <p>Pick any of the 22 official Indian languages you want to learn — from Tamil to Sanskrit.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h4>Complete Lessons</h4>
+        <p>Work through Beginner, Intermediate and Advanced lessons, each with 10 vocabulary words.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h4>Chat with AI Tutor</h4>
+        <p>Ask Mayur (your AI tutor) anything — vocabulary, grammar, pronunciation — in real time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VOCAB AI BANNER -->
+<section style="padding:60px 24px;background:linear-gradient(135deg,#667eea,#764ba2);text-align:center;color:white;">
+  <div style="max-width:680px;margin:0 auto;">
+    <div style="font-size:3rem;margin-bottom:16px;">🎓</div>
+    <h2 style="font-size:1.7rem;font-weight:800;margin-bottom:12px;">Try the AI Vocabulary Chatbot</h2>
+    <p style="opacity:.85;margin-bottom:28px;line-height:1.7;">Type any English word and instantly get the translation in your chosen Indian language — native script, pronunciation, example sentence, and usage notes.</p>
+    <a href="{{ url_for('vocab_chat') }}" class="btn" style="background:white;color:#764ba2;font-size:1rem;padding:14px 32px;border-radius:50px;font-weight:800;">💬 Open Vocab Chatbot →</a>
+  </div>
+</section>
+
+<!-- CTA -->
+<section style="padding:80px 24px;background:linear-gradient(135deg,#1A1D2E,#2D3561);text-align:center;color:white;">
+  <div style="font-size:2.5rem;margin-bottom:16px;">🚀</div>
+  <h2 style="font-size:1.8rem;font-weight:800;margin-bottom:12px;">Ready to start learning?</h2>
+  <p style="opacity:.8;margin-bottom:28px;max-width:500px;margin-left:auto;margin-right:auto;">Pick a language, complete lessons, and chat with our AI vocabulary tutor. It's completely free!</p>
+  <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+    <a href="{{ url_for('language') }}" class="btn btn-primary">🌍 Choose a Language</a>
+    <a href="{{ url_for('learn') }}" class="btn btn-outline" style="color:white;border-color:rgba(255,255,255,.35);">📚 Start Learning</a>
+  </div>
+</section>
+
+<footer style="background:#0F1117;color:rgba(255,255,255,.5);text-align:center;padding:24px;font-size:.82rem;">
+  © 2026 IndicLearn AI · Built with ❤️ for Indian language learners
+</footer>
+
+<div class="toast" id="toast"></div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vocab-widget.js') }}"></script>
+<script>
+  function toggleMenu() {
+    const m = document.getElementById('mobileMenu');
+    m.style.display = m.style.display === 'none' ? 'block' : 'none';
+  }
+</script>
+</body>
+</html>

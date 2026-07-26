@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Vocabulary Tutor – IndicLearn AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<style>
+:root {
+  --primary:   #FF6B35;
+  --primary-d: #E05520;
+  --bg:        #F8F9FB;
+  --surface:   #FFFFFF;
+  --border:    #E8EAED;
+  --text:      #1A1D2E;
+  --muted:     #6B7280;
+  --success:   #10B981;
+  --ai-bubble: #F0F4FF;
+  --ai-border: #C7D7FF;
+  --user-bubble:#FF6B35;
+  --shadow:    0 2px 12px rgba(0,0,0,0.08);
+  --radius:    16px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
+
+/* ── LAYOUT ── */
+.app-shell{flex:1;display:grid;grid-template-columns:280px 1fr;max-width:1200px;width:100%;margin:0 auto;padding:20px 16px;gap:16px;}
+
+/* ── SIDEBAR ── */
+.sidebar{display:flex;flex-direction:column;gap:14px;}
+
+.lang-panel{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:18px;box-shadow:var(--shadow);}
+.panel-title{font-size:0.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;}
+.lang-search{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:0.82rem;color:var(--text);background:var(--bg);outline:none;transition:border-color .2s;margin-bottom:10px;}
+.lang-search:focus{border-color:var(--primary);}
+.lang-list{display:flex;flex-direction:column;gap:4px;max-height:340px;overflow-y:auto;}
+.lang-list::-webkit-scrollbar{width:4px;}
+.lang-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+.lang-btn{width:100%;text-align:left;padding:9px 12px;border:1.5px solid transparent;border-radius:10px;background:transparent;cursor:pointer;font-family:inherit;font-size:0.82rem;color:var(--text);font-weight:500;display:flex;align-items:center;gap:10px;transition:all .18s;}
+.lang-btn:hover{background:var(--bg);border-color:var(--border);}
+.lang-btn.active{background:#FFF3EE;border-color:var(--primary);color:var(--primary);}
+.lang-btn .flag{font-size:16px;flex-shrink:0;}
+.lang-btn .lname{flex:1;}
+.lang-btn .diff{font-size:0.65rem;padding:2px 6px;border-radius:20px;font-weight:600;}
+.diff-b{background:#D1FAE5;color:#065F46;}
+.diff-i{background:#FEF3C7;color:#92400E;}
+.diff-c{background:#FFE4E6;color:#9F1239;}
+.diff-e{background:#EDE9FE;color:#5B21B6;}
+
+.history-panel{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:18px;box-shadow:var(--shadow);flex:1;min-height:0;}
+.history-list{display:flex;flex-direction:column;gap:6px;max-height:250px;overflow-y:auto;}
+.history-item{padding:8px 12px;border-radius:8px;background:var(--bg);font-size:0.78rem;color:var(--muted);cursor:pointer;transition:all .18s;border:1px solid transparent;}
+.history-item:hover{background:#FFF3EE;border-color:var(--primary);color:var(--primary);}
+.history-item strong{color:var(--text);display:block;font-size:0.82rem;}
+.no-history{color:var(--muted);font-size:0.8rem;text-align:center;padding:16px 0;}
+
+/* ── CHAT MAIN ── */
+.chat-main{display:flex;flex-direction:column;gap:0;min-height:0;}
+
+.chat-header{background:var(--surface);border-radius:var(--radius) var(--radius) 0 0;border:1px solid var(--border);border-bottom:none;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;}
+.chat-header-left{display:flex;align-items:center;gap:12px;}
+.bot-avatar{width:42px;height:42px;background:linear-gradient(135deg,#667eea,#764ba2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.bot-info h3{font-size:0.92rem;font-weight:700;color:var(--text);}
+.bot-info p{font-size:0.75rem;color:var(--muted);}
+.online-dot{display:inline-block;width:7px;height:7px;background:var(--success);border-radius:50%;margin-right:5px;}
+.current-lang-badge{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#FFF3EE,#FFE8DC);border:1.5px solid var(--primary);border-radius:30px;padding:7px 14px;}
+.current-lang-badge .flag{font-size:18px;}
+.current-lang-badge .lang-label{font-size:0.78rem;font-weight:700;color:var(--primary);}
+.current-lang-badge .lang-sub{font-size:0.65rem;color:var(--muted);}
+
+.chat-window{background:var(--surface);border:1px solid var(--border);border-top:none;border-bottom:none;flex:1;min-height:460px;max-height:520px;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px;}
+.chat-window::-webkit-scrollbar{width:4px;}
+.chat-window::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+
+/* ── MESSAGES ── */
+.msg-row{display:flex;gap:10px;align-items:flex-start;}
+.msg-row.user{flex-direction:row-reverse;}
+.msg-avatar{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.msg-avatar.bot{background:linear-gradient(135deg,#667eea,#764ba2);}
+.msg-avatar.usr{background:linear-gradient(135deg,#FF6B35,#FF9A6C);}
+.bubble{max-width:78%;padding:12px 16px;border-radius:14px;font-size:0.85rem;line-height:1.6;}
+.bubble.bot{background:var(--ai-bubble);border:1px solid var(--ai-border);border-top-left-radius:4px;}
+.bubble.usr{background:var(--user-bubble);color:white;border-top-right-radius:4px;}
+
+/* ── WORD CARD ── */
+.word-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.06);}
+.word-card-header{background:linear-gradient(135deg,#667eea,#764ba2);padding:16px 18px;color:white;}
+.wc-lang{font-size:0.68rem;font-weight:700;letter-spacing:.1em;opacity:.8;text-transform:uppercase;margin-bottom:4px;}
+.wc-word{font-size:2rem;font-weight:800;margin-bottom:4px;line-height:1.2;}
+.wc-pronunciation{font-size:0.82rem;opacity:.9;display:flex;align-items:center;gap:6px;}
+.wc-speak{background:rgba(255,255,255,.2);border:none;color:white;padding:4px 10px;border-radius:20px;font-size:0.72rem;cursor:pointer;font-family:inherit;font-weight:600;transition:background .2s;}
+.wc-speak:hover{background:rgba(255,255,255,.35);}
+.word-card-body{padding:16px 18px;display:flex;flex-direction:column;gap:12px;}
+.wc-row{display:flex;flex-direction:column;gap:3px;}
+.wc-label{font-size:0.65rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;}
+.wc-value{font-size:0.88rem;color:var(--text);font-weight:500;}
+.wc-value.sentence{background:var(--bg);padding:10px 12px;border-radius:8px;border-left:3px solid var(--primary);line-height:1.6;}
+.wc-value.translation{color:var(--muted);font-style:italic;}
+.wc-value.usage{background:#F0F4FF;padding:10px 12px;border-radius:8px;font-size:0.82rem;color:#4B5563;line-height:1.6;}
+
+.lesson-badge{display:inline-flex;align-items:center;gap:6px;background:#D1FAE5;color:#065F46;border-radius:20px;padding:4px 12px;font-size:0.72rem;font-weight:700;margin-top:4px;}
+.new-badge{background:#EDE9FE;color:#5B21B6;}
+
+.thinking{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:0.82rem;padding:10px 0;}
+.thinking-dots{display:flex;gap:4px;}
+.thinking-dots span{width:7px;height:7px;background:var(--muted);border-radius:50%;animation:bounce .9s infinite;}
+.thinking-dots span:nth-child(2){animation-delay:.15s;}
+.thinking-dots span:nth-child(3){animation-delay:.3s;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+
+/* ── INPUT ── */
+.chat-input-area{background:var(--surface);border-radius:0 0 var(--radius) var(--radius);border:1px solid var(--border);border-top:1px solid var(--border);padding:14px 16px;}
+.input-row{display:flex;gap:10px;align-items:center;}
+.word-input{flex:1;padding:12px 16px;border:2px solid var(--border);border-radius:12px;font-family:inherit;font-size:0.88rem;color:var(--text);background:var(--bg);outline:none;transition:border-color .2s;}
+.word-input:focus{border-color:var(--primary);background:white;}
+.word-input::placeholder{color:var(--muted);}
+.btn-icon{width:44px;height:44px;border:none;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .2s;flex-shrink:0;}
+.btn-voice{background:#EDE9FE;color:#7C3AED;}
+.btn-voice:hover{background:#DDD6FE;}
+.btn-voice.recording{background:#FEE2E2;color:#DC2626;animation:pulse 1s infinite;}
+.btn-search{background:var(--primary);color:white;width:auto;padding:0 20px;font-size:0.85rem;font-weight:700;font-family:inherit;gap:6px;}
+.btn-search:hover{background:var(--primary-d);}
+.btn-search:disabled{opacity:.5;cursor:not-allowed;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.6;}}
+
+.quick-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+.chip{padding:5px 12px;background:var(--bg);border:1px solid var(--border);border-radius:20px;font-size:0.75rem;color:var(--muted);cursor:pointer;transition:all .18s;font-family:inherit;}
+.chip:hover{background:#FFF3EE;border-color:var(--primary);color:var(--primary);}
+
+.no-lang-msg{text-align:center;padding:40px 20px;color:var(--muted);}
+.no-lang-msg .icon{font-size:3rem;margin-bottom:12px;}
+.no-lang-msg h3{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:6px;}
+
+/* ── WELCOME ── */
+.welcome-msg{text-align:center;padding:20px;}
+.welcome-msg .wicon{font-size:2.5rem;margin-bottom:10px;}
+.welcome-msg h3{font-size:1rem;font-weight:700;margin-bottom:6px;}
+.welcome-msg p{font-size:0.82rem;color:var(--muted);line-height:1.6;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:20px;right:20px;background:#1A1D2E;color:white;padding:12px 20px;border-radius:12px;font-size:0.82rem;font-weight:600;opacity:0;transform:translateY(10px);transition:all .3s;z-index:999;pointer-events:none;}
+.toast.show{opacity:1;transform:translateY(0);}
+
+@media(max-width:768px){
+  .app-shell{grid-template-columns:1fr;padding:10px;}
+  .sidebar{flex-direction:row;overflow-x:auto;}
+  .lang-panel{min-width:260px;}
+  .history-panel{display:none;}
+  .chat-window{min-height:350px;}
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="{{ url_for('home') }}" class="nav-logo"><div class="logo-icon">🪔</div>IndicLearn <span>AI</span></a>
+    <div class="nav-links">
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('language') }}">Languages</a>
+      <a href="{{ url_for('learn') }}">Learn</a>
+      <a href="{{ url_for('quiz') }}">Quiz</a>
+      <a href="{{ url_for('progress') }}">Progress</a>
+      <a href="{{ url_for('vocab_chat') }}" class="active">Vocabulary</a>
+    </div>
+    <div class="nav-btns">
+      <a href="{{ url_for('login') }}" class="btn btn-outline" id="loginBtnNav">Login</a>
+      <button class="btn btn-outline" id="logoutBtnNav" style="display:none;">Logout</button>
+      <a href="{{ url_for('language') }}" class="btn btn-primary">Start Free →</a>
+      <button class="hamburger" onclick="toggleMenu()">☰</button>
+    </div>
+  </div>
+  <div id="mobileMenu" style="display:none;background:white;border-top:1px solid var(--border);padding:16px 24px;">
+    <a href="{{ url_for('home') }}" style="display:block;padding:10px;font-weight:600;">🏠 Home</a>
+    <a href="{{ url_for('language') }}" style="display:block;padding:10px;font-weight:600;">🌍 Languages</a>
+    <a href="{{ url_for('learn') }}" style="display:block;padding:10px;font-weight:600;">📚 Learn</a>
+    <a href="{{ url_for('quiz') }}" style="display:block;padding:10px;font-weight:600;">🎯 Quiz</a>
+    <a href="{{ url_for('progress') }}" style="display:block;padding:10px;font-weight:600;">📊 Progress</a>
+    <a href="{{ url_for('vocab_chat') }}" style="display:block;padding:10px;font-weight:600;color:var(--primary);">💬 Vocabulary AI</a>
+  </div>
+</nav>
+
+
+<div class="app-shell">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+
+    <div class="lang-panel">
+      <div class="panel-title">🌍 Select Language</div>
+      <input class="lang-search" id="langSearch" type="text" placeholder="Search language..." oninput="filterLangs()"/>
+      <div class="lang-list" id="langList"></div>
+    </div>
+
+    <div class="history-panel">
+      <div class="panel-title">🕐 Search History</div>
+      <div class="history-list" id="historyList">
+        <div class="no-history">No searches yet</div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ── CHAT MAIN ── -->
+  <main class="chat-main">
+
+    <div class="chat-header">
+      <div class="chat-header-left">
+        <div class="bot-avatar">🤖</div>
+        <div class="bot-info">
+          <h3>Vocabulary AI Tutor</h3>
+          <p><span class="online-dot"></span>Always ready · 22 Indian languages</p>
+        </div>
+      </div>
+      <div class="current-lang-badge" id="currentLangBadge">
+        <span class="flag" id="badgeFlag">🌍</span>
+        <div>
+          <div class="lang-label" id="badgeName">Select a language</div>
+          <div class="lang-sub" id="badgeSub">to start learning</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-window" id="chatWindow">
+      <div class="welcome-msg">
+        <div class="wicon">🎓</div>
+        <h3>Welcome to Vocabulary AI Tutor!</h3>
+        <p>Select a language from the left panel, then search any word to get<br/>native script, pronunciation, meaning, and example sentences.</p>
+      </div>
+    </div>
+
+    <div class="chat-input-area">
+      <div class="input-row">
+        <input class="word-input" id="wordInput" type="text" placeholder="Type any word to translate... (e.g. Hospital, School, Water)" 
+          onkeydown="if(event.key==='Enter') searchWord()" maxlength="60"/>
+        <button class="btn-icon btn-voice" id="voiceBtn" onclick="startVoice()" title="Voice search">🎤</button>
+        <button class="btn-icon btn-search" id="searchBtn" onclick="searchWord()">
+          🔍 Search
+        </button>
+      </div>
+      <div class="quick-chips" id="quickChips">
+        <span class="chip" onclick="quickSearch('Hospital')">🏥 Hospital</span>
+        <span class="chip" onclick="quickSearch('School')">🏫 School</span>
+        <span class="chip" onclick="quickSearch('Water')">💧 Water</span>
+        <span class="chip" onclick="quickSearch('Food')">🍛 Food</span>
+        <span class="chip" onclick="quickSearch('Family')">👨‍👩‍👧 Family</span>
+        <span class="chip" onclick="quickSearch('Love')">❤️ Love</span>
+        <span class="chip" onclick="quickSearch('Book')">📚 Book</span>
+        <span class="chip" onclick="quickSearch('Sun')">☀️ Sun</span>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── LANGUAGE DATA ──────────────────────────────────────────────
+const LANGUAGES = [
+  {id:1,name:'Tamil',    native:'தமிழ்',   flag:'☀️', diff:'i',region:'Tamil Nadu'},
+  {id:2,name:'Hindi',    native:'हिन्दी',   flag:'🔶', diff:'b',region:'North India'},
+  {id:3,name:'Telugu',   native:'తెలుగు',   flag:'💎', diff:'i',region:'Andhra Pradesh'},
+  {id:4,name:'Kannada',  native:'ಕನ್ನಡ',   flag:'🌺', diff:'i',region:'Karnataka'},
+  {id:5,name:'Malayalam',native:'മലയാളം',  flag:'🌴', diff:'c',region:'Kerala'},
+  {id:6,name:'Bengali',  native:'বাংলা',    flag:'🌸', diff:'i',region:'West Bengal'},
+  {id:7,name:'Marathi',  native:'मराठी',    flag:'⚔️', diff:'b',region:'Maharashtra'},
+  {id:8,name:'Gujarati', native:'ગુજરાતી', flag:'🪔', diff:'i',region:'Gujarat'},
+  {id:9,name:'Punjabi',  native:'ਪੰਜਾਬੀ',  flag:'🌾', diff:'b',region:'Punjab'},
+  {id:10,name:'Urdu',    native:'اردو',     flag:'🌙', diff:'b',region:'UP, Hyderabad'},
+  {id:11,name:'Odia',    native:'ଓଡ଼ିଆ',   flag:'🎭', diff:'i',region:'Odisha'},
+  {id:12,name:'Assamese',native:'অসমীয়া',  flag:'🦚', diff:'i',region:'Assam'},
+  {id:13,name:'Sanskrit',native:'संस्कृत', flag:'🕉️', diff:'e',region:'Pan India'},
+  {id:14,name:'Nepali',  native:'नेपाली',  flag:'🗻', diff:'b',region:'Sikkim'},
+  {id:15,name:'Konkani', native:'कोंकणी', flag:'🏖️', diff:'i',region:'Goa'},
+  {id:16,name:'Manipuri',native:'মৈতৈ',    flag:'💃', diff:'e',region:'Manipur'},
+  {id:17,name:'Maithili',native:'मैथिली', flag:'🌻', diff:'b',region:'Bihar'},
+  {id:18,name:'Dogri',   native:'डोगरी',  flag:'🎵', diff:'i',region:'Jammu'},
+  {id:19,name:'Kashmiri',native:'كٲشُر',   flag:'❄️', diff:'c',region:'J&K'},
+  {id:20,name:'Santali', native:'ᱥᱟᱱᱛᱟᱲᱤ',flag:'🍃', diff:'e',region:'Jharkhand'},
+  {id:21,name:'Bodo',    native:'बड़ो',   flag:'🦋', diff:'e',region:'Assam (BTAD)'},
+  {id:22,name:'Sindhi',  native:'سنڌي',    flag:'🌅', diff:'i',region:'Gujarat'},
+];
+
+const DIFF_LABEL = {b:'Beginner',i:'Intermediate',c:'Challenging',e:'Expert'};
+const DIFF_CLASS = {b:'diff-b',i:'diff-i',c:'diff-c',e:'diff-e'};
+
+// Hardcoded lesson vocabulary (same as learn.js — for lesson-check feature)
+const LESSON_VOCAB = {
+  b1:['hello','good morning','good evening','good night','welcome','goodbye','see you later','how are you','i am fine','take care'],
+  b2:['thank you','sorry','please','no problem','excuse me','my mistake','my pleasure','i apologize','many thanks','i am grateful'],
+  b3:['yes','no','okay','sure','maybe','absolutely','i understand','i agree','that\'s right','i don\'t know'],
+  b4:['mother','father','elder brother','elder sister','younger brother','younger sister','grandmother','grandfather','son','daughter'],
+  b5:['one','two','three','four','five','six','seven','eight','nine','ten'],
+  b6:['red','blue','green','yellow','white','black','orange','pink','purple','brown'],
+  b7:['rice','water','milk','bread','tea','coffee','fruit','vegetable','sweet','spicy'],
+  b8:['head','eye','ear','nose','mouth','hand','leg','heart','finger','back'],
+  b9:['what is this','where is it','how much','i want','help me','come here','go there','stop','wait','repeat'],
+  b10:['my name','age','student','teacher','i / me','my city','i speak','language','hobby','happiness'],
+  i1:['wake up','sleep','eat','drink','cook','clean','bath','work','study','exercise'],
+  i2:['who','what','where','when','why','how','how much','how many','which','what time'],
+  i3:['monday','tuesday','wednesday','thursday','friday','saturday','sunday','morning','afternoon','night'],
+  i4:['price','cheap','expensive','buy','sell','shop','market','money','change','discount'],
+  i5:['left','right','straight','near','far','road','bus','train','airport','hotel'],
+  i6:['run','walk','speak','listen','read','write','see','hear','think','feel'],
+  i7:['big','small','tall','short','hot','cold','fast','slow','old','new'],
+  i8:['sun','rain','wind','cloud','sunny','cold','summer','winter','monsoon','storm'],
+  i9:['happy','sad','angry','scared','surprised','excited','tired','bored','love','hate'],
+  i10:['once','then','after','before','because','but','and','so','finally','suddenly'],
+  a1:['although','however','therefore','moreover','despite','unless','whether','meanwhile','consequently','furthermore'],
+  a2:['request','permission','suggest','apologize','inform','announce','confirm','advise','recommend','propose'],
+  a3:['idiom','proverb','expression','explanation','example','comparison','meaning','phrase','wisdom','story'],
+  a4:['poem','song','story','hero','villain','theme','moral','tradition','festival','culture'],
+  a5:['news','report','headline','politics','election','government','economy','technology','health','environment'],
+  a6:['meeting','deadline','project','client','budget','profit','team','leadership','strategy','growth'],
+  a7:['rhythm','rhyme','verse','beauty','soul','dream','hope','sorrow','joy','eternal'],
+  a8:['opinion','agree','disagree','evidence','example','conclude','summarize','challenge','support','counter'],
+  a9:['festival','temple','ritual','tradition','heritage','art','dance','music','cuisine','ceremony'],
+  a10:['perspective','nuance','eloquent','profound','sophisticated','contemporary','innovative','diversity','integrity','wisdom'],
+};
+
+const LESSON_NAMES = {
+  b1:'Greetings & Hello',b2:'Thank You & Sorry',b3:'Yes, No & Basics',b4:'Family Members',b5:'Numbers 1–10',
+  b6:'Colors',b7:'Food & Drinks',b8:'Body Parts',b9:'Common Phrases',b10:'Introducing Yourself',
+  i1:'Daily Routines',i2:'Asking Questions',i3:'Time & Days',i4:'Shopping & Market',i5:'Travel & Directions',
+  i6:'Verbs & Actions',i7:'Adjectives',i8:'Weather & Seasons',i9:'Emotions & Feelings',i10:'Story Telling',
+  a1:'Complex Sentences',a2:'Formal Language',a3:'Idioms & Proverbs',a4:'Literature Basics',a5:'News & Media',
+  a6:'Business Language',a7:'Poetry & Songs',a8:'Debate & Discussion',a9:'Cultural Context',a10:'Fluency Challenge',
+};
+const LEVEL_NAME = {b:'Beginner',i:'Intermediate',a:'Advanced'};
+
+// ── STATE ──────────────────────────────────────────────────────
+let selectedLang = null;
+let searchHistory = JSON.parse(localStorage.getItem('vocabHistory') || '[]');
+let recognition = null;
+let isRecording = false;
+
+// ── INIT ──────────────────────────────────────────────────────
+function init() {
+  renderLangList(LANGUAGES);
+  renderHistory();
+  // Auto-select saved language
+  const saved = localStorage.getItem('indiclearn_lang');
+  if (saved) {
+    const lang = LANGUAGES.find(l => l.name === saved);
+    if (lang) selectLang(lang);
+  }
+}
+
+// ── LANGUAGE LIST ─────────────────────────────────────────────
+function renderLangList(langs) {
+  const list = document.getElementById('langList');
+  list.innerHTML = langs.map(l => `
+    <button class="lang-btn ${selectedLang?.id===l.id?'active':''}" onclick="selectLang(${JSON.stringify(l).replace(/"/g,'&quot;')})">
+      <span class="flag">${l.flag}</span>
+      <span class="lname">${l.native}<br><small style="color:var(--muted);font-weight:400">${l.name}</small></span>
+      <span class="diff ${DIFF_CLASS[l.diff]}">${DIFF_LABEL[l.diff][0]}</span>
+    </button>`).join('');
+}
+
+function filterLangs() {
+  const q = document.getElementById('langSearch').value.toLowerCase();
+  const filtered = LANGUAGES.filter(l => l.name.toLowerCase().includes(q) || l.native.includes(q) || l.region.toLowerCase().includes(q));
+  renderLangList(filtered);
+}
+
+function selectLang(lang) {
+  selectedLang = lang;
+  localStorage.setItem('indiclearn_lang', lang.name);
+  renderLangList(LANGUAGES);
+  // Update badge
+  document.getElementById('badgeFlag').textContent = lang.flag;
+  document.getElementById('badgeName').textContent = lang.native + ' · ' + lang.name;
+  document.getElementById('badgeSub').textContent = lang.region + ' · ' + DIFF_LABEL[lang.diff];
+  // Update input placeholder
+  document.getElementById('wordInput').placeholder = `Search any word in ${lang.name}... (e.g. Hospital, School, Love)`;
+  // Greet
+  addBotMsg(`<b>${lang.flag} ${lang.native} (${lang.name})</b> selected! 🎉<br>I'm ready to teach you <b>${lang.name}</b> vocabulary. Type any English word and I'll show you the ${lang.name} translation with pronunciation, meaning, and example sentences!`);
+  showToast(`${lang.flag} ${lang.name} selected!`);
+}
+
+// ── SEARCH ───────────────────────────────────────────────────
+async function searchWord() {
+  if (!selectedLang) {
+    showToast('⚠️ Please select a language first!');
+    addBotMsg('Please select a language from the left panel first! 👈');
+    return;
+  }
+  const input = document.getElementById('wordInput');
+  const word = input.value.trim();
+  if (!word) { showToast('Please enter a word to search!'); return; }
+
+  input.value = '';
+  addUserMsg(word);
+
+  // Check lesson database
+  const lessonInfo = checkLessonDB(word);
+
+  // Add to history
+  addToHistory(word, selectedLang.name);
+
+  // Show thinking
+  const thinkId = addThinking();
+
+  // Disable the search button + input while a request is in flight —
+  // stops double-clicks / Enter-key double-fires from burning through
+  // the free-tier rate limit (10 requests/minute on gemini-2.5-flash).
+  const searchBtn = document.getElementById('searchBtn');
+  const wordInputEl = document.getElementById('wordInput');
+  searchBtn.disabled = true;
+  wordInputEl.disabled = true;
+
+  // ── FIXED ERROR HANDLING ──────────────────────────────────
+  // try/finally guarantees the "thinking..." spinner ALWAYS disappears.
+  // The catch block now shows the REAL backend reason (rate limit /
+  // invalid key / network / etc.) instead of one generic message —
+  // this is what was making every failure look identical before.
+  try {
+    const result = await callAI(word, selectedLang, lessonInfo);
+    if (!result || !result.native) {
+      // Backend responded but had nothing usable — don't render a
+      // broken/empty word card.
+      addBotMsg(`⚠️ I couldn't find a translation for "${escHtml(word)}" — try rephrasing or a simpler word/phrase.`);
+    } else {
+      addWordCard(result, lessonInfo);
+    }
+  } catch (e) {
+    console.error('Vocab AI error:', e);
+    addBotMsg(`⚠️ ${escHtml(e.message || 'Could not fetch translation. Please try again.')} 🔄`);
+  } finally {
+    removeThinking(thinkId);
+    searchBtn.disabled = false;
+    wordInputEl.disabled = false;
+    wordInputEl.focus();
+  }
+}
+
+function quickSearch(word) {
+  if (!selectedLang) {
+    showToast('⚠️ Select a language first!');
+    return;
+  }
+  document.getElementById('wordInput').value = word;
+  searchWord();
+}
+
+// ── LESSON DB CHECK ───────────────────────────────────────────
+function checkLessonDB(word) {
+  const w = word.toLowerCase().trim();
+  for (const [lessonId, words] of Object.entries(LESSON_VOCAB)) {
+    for (const lw of words) {
+      if (lw === w || lw.includes(w) || w.includes(lw)) {
+        return {
+          found: true,
+          lessonId,
+          lessonName: LESSON_NAMES[lessonId],
+          level: LEVEL_NAME[lessonId[0]],
+        };
+      }
+    }
+  }
+  return { found: false };
+}
+
+// ── AI CALL ──────────────────────────────────────────────────
+// Calls our own Flask backend at /api/chatbot/translate.
+// The backend (services/ai_service.py + routes/chatbot_routes.py) holds the
+// real GEMINI_API_KEY and talks to Gemini on our behalf, returning
+// already-parsed JSON — so the frontend never needs to parse raw text itself.
+async function callAI(word, lang, lessonInfo) {
+  const res = await fetch('/api/chatbot/translate', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      word: word,
+      language: lang.name
+    })
+  });
+
+  let result;
+  try {
+    result = await res.json();
+  } catch (e) {
+    // Backend returned non-JSON (e.g. a raw 500/HTML error page) —
+    // surface the HTTP status instead of a vague "invalid response".
+    throw new Error(`Server error (HTTP ${res.status}). Please try again.`);
+  }
+
+  if (!res.ok || result.success === false) {
+    throw new Error(result.message || result.error || 'Translation failed');
+  }
+
+  // Backend's success() helper wraps the payload as { success:true, data:{...} }
+  // Fall back to the raw object in case the shape is flat.
+  return result.data || result;
+}
+
+// ── RENDER MESSAGES ───────────────────────────────────────────
+function addUserMsg(text) {
+  const win = document.getElementById('chatWindow');
+  const div = document.createElement('div');
+  div.className = 'msg-row user';
+  div.innerHTML = `
+    <div class="msg-avatar usr">👤</div>
+    <div class="bubble usr">${escHtml(text)}</div>`;
+  win.appendChild(div);
+  scrollBottom();
+}
+
+function addBotMsg(html) {
+  const win = document.getElementById('chatWindow');
+  // Remove welcome msg if present
+  const welcome = win.querySelector('.welcome-msg');
+  if (welcome) welcome.remove();
+  const div = document.createElement('div');
+  div.className = 'msg-row';
+  div.innerHTML = `
+    <div class="msg-avatar bot">🤖</div>
+    <div class="bubble bot">${html}</div>`;
+  win.appendChild(div);
+  scrollBottom();
+}
+
+function addThinking() {
+  const win = document.getElementById('chatWindow');
+  const id = 'think_' + Date.now();
+  const div = document.createElement('div');
+  div.id = id;
+  div.className = 'msg-row';
+  div.innerHTML = `
+    <div class="msg-avatar bot">🤖</div>
+    <div class="bubble bot">
+      <div class="thinking">
+        <div class="thinking-dots"><span></span><span></span><span></span></div>
+        Looking up <b>${selectedLang?.name}</b> translation...
+      </div>
+    </div>`;
+  win.appendChild(div);
+  scrollBottom();
+  return id;
+}
+
+function removeThinking(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+function addWordCard(data, lessonInfo) {
+  const win = document.getElementById('chatWindow');
+  const similar = (data.similar_words || []).map(w => `<span style="background:#F3F4F6;padding:2px 8px;border-radius:6px;font-size:0.78rem;margin:2px;display:inline-block;">${w}</span>`).join('');
+
+  const lessonBadge = lessonInfo.found
+    ? `<span class="lesson-badge">✅ In Lessons · ${lessonInfo.lessonName} · ${lessonInfo.level}</span>`
+    : `<span class="lesson-badge new-badge">✨ New Word · Not in Lessons Yet</span>`;
+
+  const div = document.createElement('div');
+  div.className = 'msg-row';
+  div.innerHTML = `
+    <div class="msg-avatar bot">🤖</div>
+    <div style="max-width:82%;">
+      <div class="word-card">
+        <div class="word-card-header">
+          <div class="wc-lang">${selectedLang?.flag} ${selectedLang?.name} · ${selectedLang?.native}</div>
+          <div class="wc-word">${data.native || '—'}</div>
+          <div class="wc-pronunciation">
+            📢 ${data.pronunciation || '—'}
+            <button class="wc-speak" onclick="speakWord('${(data.pronunciation||'').replace(/'/g,"&#39;")}','${selectedLang?.name}')">🔊 Listen</button>
+          </div>
+        </div>
+        <div class="word-card-body">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">${lessonBadge}</div>
+          <div class="wc-row">
+            <div class="wc-label">English Word</div>
+            <div class="wc-value">📖 ${data.word || data.english_meaning || '—'}</div>
+          </div>
+          <div class="wc-row">
+            <div class="wc-label">Meaning in ${selectedLang?.name}</div>
+            <div class="wc-value">${data.meaning || '—'}</div>
+          </div>
+          <div class="wc-row">
+            <div class="wc-label">Example Sentence</div>
+            <div class="wc-value sentence">${data.example_sentence || '—'}</div>
+            <div class="wc-value translation">↳ ${data.sentence_translation || '—'}</div>
+          </div>
+          <div class="wc-row">
+            <div class="wc-label">Usage & Cultural Notes</div>
+            <div class="wc-value usage">💡 ${data.usage_explanation || data.usage || '—'}</div>
+          </div>
+          ${similar ? `<div class="wc-row">
+            <div class="wc-label">Related Words</div>
+            <div style="margin-top:4px;">${similar}</div>
+          </div>` : ''}
+        </div>
+      </div>
+    </div>`;
+  win.appendChild(div);
+  scrollBottom();
+}
+
+// ── HISTORY ──────────────────────────────────────────────────
+function addToHistory(word, lang) {
+  searchHistory = searchHistory.filter(h => !(h.word === word && h.lang === lang));
+  searchHistory.unshift({ word, lang, time: Date.now() });
+  if (searchHistory.length > 20) searchHistory.pop();
+  localStorage.setItem('vocabHistory', JSON.stringify(searchHistory));
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  if (!searchHistory.length) {
+    list.innerHTML = '<div class="no-history">No searches yet</div>';
+    return;
+  }
+  list.innerHTML = searchHistory.slice(0, 12).map(h => `
+    <div class="history-item" onclick="replayHistory('${escHtml(h.word)}','${h.lang}')">
+      <strong>${escHtml(h.word)}</strong>
+      ${h.lang}
+    </div>`).join('');
+}
+
+function replayHistory(word, langName) {
+  const lang = LANGUAGES.find(l => l.name === langName);
+  if (lang && selectedLang?.name !== langName) selectLang(lang);
+  document.getElementById('wordInput').value = word;
+  searchWord();
+}
+
+// ── VOICE ────────────────────────────────────────────────────
+function startVoice() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    showToast('Voice not supported in this browser. Try Chrome!');
+    return;
+  }
+  if (isRecording) {
+    recognition?.stop();
+    return;
+  }
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRecognition();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+  recognition.onstart = () => {
+    isRecording = true;
+    document.getElementById('voiceBtn').classList.add('recording');
+    showToast('🎤 Listening...');
+  };
+  recognition.onresult = (e) => {
+    const text = e.results[0][0].transcript;
+    document.getElementById('wordInput').value = text;
+    showToast('🎤 Got: ' + text);
+  };
+  recognition.onend = () => {
+    isRecording = false;
+    document.getElementById('voiceBtn').classList.remove('recording');
+  };
+  recognition.onerror = () => {
+    isRecording = false;
+    document.getElementById('voiceBtn').classList.remove('recording');
+    showToast('Voice error. Please try again.');
+  };
+  recognition.start();
+}
+
+// ── SPEAK ────────────────────────────────────────────────────
+function speakWord(text, langName) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.rate = 0.8;
+  const langMap = {Tamil:'ta',Hindi:'hi',Telugu:'te',Kannada:'kn',Malayalam:'ml',Bengali:'bn',Marathi:'mr',Gujarati:'gu',Punjabi:'pa',Urdu:'ur',Nepali:'ne',Sanskrit:'sa'};
+  const code = langMap[langName];
+  if (code) {
+    const voices = window.speechSynthesis.getVoices();
+    const v = voices.find(v => v.lang.startsWith(code));
+    if (v) utt.voice = v;
+  }
+  window.speechSynthesis.speak(utt);
+}
+
+// ── UTILS ────────────────────────────────────────────────────
+function scrollBottom() {
+  const win = document.getElementById('chatWindow');
+  setTimeout(() => { win.scrollTop = win.scrollHeight; }, 50);
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showToast(msg, dur = 2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+}
+
+// Pre-load voices
+if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/nav-auth-sync.js') }}"></script>
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+</body>
+</html>

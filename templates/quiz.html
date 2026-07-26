@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quiz – IndicLearn AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="{{ url_for('home') }}" class="nav-logo"><div class="logo-icon">🪔</div>IndicLearn <span>AI</span></a>
+    <div class="nav-links">
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('language') }}">Languages</a>
+      <a href="{{ url_for('learn') }}">Learn</a>
+      <a href="{{ url_for('quiz') }}" class="active">Quiz</a>
+      <a href="{{ url_for('progress') }}">Progress</a>
+      <a href="{{ url_for('vocab_chat') }}">Vocabulary</a>
+    </div>
+    <div class="nav-btns">
+      <a href="{{ url_for('login') }}" class="btn btn-outline" id="loginBtnNav">Login</a>
+      <button class="btn btn-outline" id="logoutBtnNav" style="display:none;">Logout</button>
+      <a href="{{ url_for('language') }}" class="btn btn-primary">Start Free →</a>
+      <button class="hamburger" onclick="toggleMenu()">☰</button>
+    </div>
+  </div>
+  <div id="mobileMenu" style="display:none;background:white;border-top:1px solid var(--border);padding:16px 24px;">
+    <a href="{{ url_for('home') }}" style="display:block;padding:10px;font-weight:600;">🏠 Home</a>
+    <a href="{{ url_for('language') }}" style="display:block;padding:10px;font-weight:600;">🌍 Languages</a>
+    <a href="{{ url_for('learn') }}" style="display:block;padding:10px;font-weight:600;">📚 Learn</a>
+    <a href="{{ url_for('quiz') }}" style="display:block;padding:10px;font-weight:600;">🎯 Quiz</a>
+    <a href="{{ url_for('progress') }}" style="display:block;padding:10px;font-weight:600;">📊 Progress</a>
+    <a href="{{ url_for('vocab_chat') }}" style="display:block;padding:10px;font-weight:600;color:var(--primary);">💬 Vocabulary AI</a>
+  </div>
+</nav>
+
+
+<div class="page-header">
+  <div class="container">
+    <div style="font-size:3rem;margin-bottom:12px;">🎯</div>
+    <h1>Language <span>Quiz</span></h1>
+    <p>Test your vocabulary knowledge and earn XP points!</p>
+  </div>
+</div>
+
+<section style="padding:60px 0 80px;background:var(--bg);">
+  <div class="container">
+    <div style="max-width:700px;margin:0 auto 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div style="font-weight:600;font-size:.9rem;color:var(--muted);">Select Language:</div>
+      <select id="quizLangSelect" style="padding:10px 18px;border:2px solid var(--border);border-radius:50px;font-family:inherit;font-size:.88rem;font-weight:600;color:var(--text);background:white;cursor:pointer;outline:none;">
+      </select>
+    </div>
+    <div id="quizWrap"></div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/nav-auth-sync.js') }}"></script>
+<script src="{{ url_for('static', filename='js/lesson-data.js') }}"></script>
+<script src="{{ url_for('static', filename='js/quiz.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vocab-widget.js') }}"></script>
+<script>function toggleMenu(){const m=document.getElementById('mobileMenu');m.style.display=m.style.display==='none'?'block':'none';}</script>
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+</body>
+</html>
