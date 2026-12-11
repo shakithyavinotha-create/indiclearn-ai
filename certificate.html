@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Certificate – IndicLearn AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="{{ url_for('home') }}" class="nav-logo"><div class="logo-icon">🪔</div>IndicLearn <span>AI</span></a>
+    <div class="nav-links">
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('language') }}">Languages</a>
+      <a href="{{ url_for('learn') }}">Learn</a>
+      <a href="{{ url_for('quiz') }}">Quiz</a>
+      <a href="{{ url_for('progress') }}">Progress</a>
+      <a href="{{ url_for('certificate') }}" class="active">Certificate</a>
+    </div>
+    <div class="nav-btns">
+      <a href="{{ url_for('login') }}" class="btn btn-outline" id="loginBtnNav">Login</a>
+      <button class="btn btn-outline" id="logoutBtnNav" style="display:none;">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container">
+    <div style="font-size:3rem;margin-bottom:12px;">🏆</div>
+    <h1>Your <span>Certificate</span></h1>
+    <p>Placeholder page — wire up your existing certificate content/design here.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+<script src="{{ url_for('static', filename='js/nav-auth-sync.js') }}"></script>
+</body>
+</html>

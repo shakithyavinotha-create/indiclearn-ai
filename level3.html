@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Level 3 - Advanced – IndicLearn AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body{font-family:'Poppins',sans-serif;}
+    .lesson-modal-body{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    .ai-tutor-bubble{background:linear-gradient(135deg,#1A1D2E,#2D3561);border-radius:20px;padding:28px;color:white;margin-bottom:28px;display:flex;gap:18px;align-items:flex-start;}
+    .tutor-icon{font-size:2.5rem;flex-shrink:0;}
+    .level-hero{background:linear-gradient(135deg,#7C3AED22,#7C3AED08);border:2px solid #7C3AED33;border-radius:20px;padding:32px;margin-bottom:28px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+    .level-hero .lh-icon{font-size:3.5rem;}
+    .lock-banner{display:none;align-items:center;gap:10px;background:#FEF3C7;border:1.5px solid #FCD34D;color:#92400E;padding:14px 20px;border-radius:14px;margin-bottom:24px;font-size:.88rem;font-weight:600;}
+    @media(max-width:600px){.lesson-modal-body{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="{{ url_for('home') }}" class="nav-logo"><div class="logo-icon">🪔</div>IndicLearn <span>AI</span></a>
+    <div class="nav-links">
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('language') }}">Languages</a>
+      <a href="{{ url_for('learn') }}" class="active">Learn</a>
+      <a href="{{ url_for('quiz') }}">Quiz</a>
+      <a href="{{ url_for('progress') }}">Progress</a>
+      <a href="{{ url_for('vocab_chat') }}">Vocabulary</a>
+    </div>
+    <div class="nav-btns">
+      <a href="{{ url_for('login') }}" class="btn btn-outline" id="loginBtnNav">Login</a>
+      <button class="btn btn-outline" id="logoutBtnNav" style="display:none;">Logout</button>
+      <a href="{{ url_for('language') }}" class="btn btn-primary">Start Free →</a>
+      <button class="hamburger" onclick="toggleMenu()">☰</button>
+    </div>
+  </div>
+  <div id="mobileMenu" style="display:none;background:white;border-top:1px solid var(--border);padding:16px 24px;">
+    <a href="{{ url_for('home') }}" style="display:block;padding:10px;font-weight:600;">🏠 Home</a>
+    <a href="{{ url_for('language') }}" style="display:block;padding:10px;font-weight:600;">🌍 Languages</a>
+    <a href="{{ url_for('learn') }}" style="display:block;padding:10px;font-weight:600;">📚 Learn</a>
+    <a href="{{ url_for('quiz') }}" style="display:block;padding:10px;font-weight:600;">🎯 Quiz</a>
+    <a href="{{ url_for('progress') }}" style="display:block;padding:10px;font-weight:600;">📊 Progress</a>
+    <a href="{{ url_for('vocab_chat') }}" style="display:block;padding:10px;font-weight:600;color:var(--primary);">💬 Vocabulary AI</a>
+  </div>
+</nav>
+
+
+<!-- PAGE HEADER -->
+<div class="page-header" style="background:linear-gradient(135deg,#1A1D2E,#2D3561);">
+  <div class="container">
+    <a href="{{ url_for('learn') }}" style="display:inline-flex;align-items:center;gap:6px;color:rgba(255,255,255,.7);font-size:.85rem;font-weight:600;margin-bottom:16px;text-decoration:none;">← Back to Learn</a>
+    <div style="font-size:3rem;margin-bottom:12px;">🌳</div>
+    <h1>Level 3 - Advanced <span id="selectedLangName" style="color:#7C3AED;">Hindi</span></h1>
+    <p>Learn advanced vocabulary, idioms and fluency.</p>
+  </div>
+</div>
+
+<section style="padding:48px 0 80px;background:var(--bg);">
+  <div class="container">
+
+    <!-- AI TUTOR BUBBLE -->
+    <div class="ai-tutor-bubble">
+      <div class="tutor-icon">🦚</div>
+      <div>
+        <div style="font-weight:800;font-size:1.05rem;margin-bottom:6px;">Mayur says:</div>
+        <div id="mayurTip" style="font-size:0.92rem;opacity:0.9;line-height:1.7;">Welcome to Level 3 - Advanced! Click any lesson to start learning.</div>
+        <button onclick="window.location.href='#aiTutor'" style="margin-top:12px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:white;padding:8px 18px;border-radius:50px;font-weight:600;font-size:0.85rem;cursor:pointer;">💬 Ask Mayur →</button>
+      </div>
+    </div>
+
+    <!-- LOCK BANNER -->
+    <div class="lock-banner" id="levelLockedBanner"></div>
+
+    <!-- XP + STREAK BAR -->
+    <div style="background:white;border-radius:16px;padding:20px 24px;margin-bottom:32px;border:1px solid var(--border);display:flex;gap:28px;flex-wrap:wrap;align-items:center;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:1.6rem;">⚡</span>
+        <div><div style="font-size:1.3rem;font-weight:800;color:var(--primary)" id="xpDisplay">0 XP</div><div style="font-size:0.75rem;color:var(--muted)">Total Points</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:1.6rem;">🔥</span>
+        <div><div style="font-size:1.3rem;font-weight:800;color:#EF4444" id="streakDisplay">0</div><div style="font-size:0.75rem;color:var(--muted)">Day Streak</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:1.6rem;">📚</span>
+        <div><div style="font-size:1.3rem;font-weight:800;color:var(--success)" id="lessonsDisplay">0</div><div style="font-size:0.75rem;color:var(--muted)">Lessons Done</div></div>
+      </div>
+      <div style="flex:1;min-width:180px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.82rem;font-weight:600;color:var(--muted);">
+          <span>Overall Progress</span><span id="progressPct">0%</span>
+        </div>
+        <div class="progress-bar" style="height:12px;"><div class="progress-fill" id="overallProgress" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <!-- LEVEL INFO BAR -->
+    <div id="levelInfoBar" style="background:white;border-radius:14px;padding:16px 22px;border:1px solid var(--border);margin-bottom:28px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+      <span id="levelIcon" style="font-size:1.8rem;">🌳</span>
+      <div style="flex:1;">
+        <div id="levelTitle" style="font-weight:700;color:var(--text);">Level 3 - Advanced</div>
+        <div id="levelDesc" style="font-size:0.85rem;color:var(--muted);">Learn advanced vocabulary, idioms and fluency.</div>
+      </div>
+      <div style="text-align:right;">
+        <div id="levelProgress" style="font-weight:800;font-size:1.2rem;color:#7C3AED;">0/10</div>
+        <div style="font-size:0.78rem;color:var(--muted);">Completed</div>
+      </div>
+    </div>
+
+    <!-- LESSONS GRID -->
+    <div class="lessons-grid" id="lessonsGrid"></div>
+
+    <!-- LEVEL NAVIGATION -->
+    <div style="display:flex;gap:14px;justify-content:center;margin-top:48px;flex-wrap:wrap;">
+      <a href="{{ url_for('learn') }}" class="btn btn-outline">← All Levels</a>
+      <a href="{{ url_for('level2') }}" class="btn btn-outline">← Level 2</a>
+      
+    </div>
+
+    <!-- AI TUTOR SECTION -->
+    <div id="aiTutor" style="margin-top:60px;">
+      <div style="text-align:center;margin-bottom:32px;">
+        <div class="section-label">🦚 AI Tutor</div>
+        <h2 class="section-title">Chat with Mayur</h2>
+        <p style="color:var(--muted);">Ask any language question — get instant help from your AI tutor</p>
+      </div>
+      <div class="tutor-layout">
+        <div class="tutor-sidebar">
+          <div class="tutor-avatar">
+            <span class="t-emoji">🦚</span>
+            <h3>Mayur</h3>
+            <p>Your AI Language Tutor</p>
+            <div class="tutor-online">
+              <div class="online-dot"></div>
+              <span style="color:rgba(255,255,255,0.8);font-size:0.8rem;">Online · Always ready</span>
+            </div>
+          </div>
+          <div class="suggested-list">
+            <h4>Quick Questions</h4>
+            <button class="suggest-btn" onclick="askMayur(this.textContent)">How to say Thank You?</button>
+            <button class="suggest-btn" onclick="askMayur(this.textContent)">Teach me numbers 1-10</button>
+            <button class="suggest-btn" onclick="askMayur(this.textContent)">What are basic greetings?</button>
+            <button class="suggest-btn" onclick="askMayur(this.textContent)">Explain the script</button>
+            <button class="suggest-btn" onclick="askMayur(this.textContent)">Common phrases for travel</button>
+            <button class="suggest-btn" onclick="askMayur(this.textContent)">Family member words</button>
+          </div>
+        </div>
+        <div class="chat-wrap">
+          <div class="chat-head">
+            <div style="width:38px;height:38px;background:var(--gradient);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;">🦚</div>
+            <div style="flex:1;">
+              <div style="font-weight:700;font-size:0.92rem;">Mayur — AI Tutor</div>
+              <div style="font-size:0.75rem;color:var(--success);font-weight:600;display:flex;align-items:center;gap:4px;"><span style="width:6px;height:6px;background:var(--success);border-radius:50%;display:inline-block;"></span>Online</div>
+            </div>
+            <select id="tutorLangSelect" onchange="updateTutorLang()" style="padding:6px 12px;border-radius:50px;border:2px solid var(--border);background:var(--bg);font-size:0.82rem;font-weight:600;color:var(--text);cursor:pointer;">
+              <option value="Tamil">Tamil</option>
+              <option value="Hindi" selected>Hindi</option>
+              <option value="Telugu">Telugu</option>
+              <option value="Kannada">Kannada</option>
+              <option value="Malayalam">Malayalam</option>
+              <option value="Bengali">Bengali</option>
+            </select>
+          </div>
+          <div class="chat-messages" id="chatMessages"></div>
+          <div class="chat-input-area">
+            <textarea class="chat-input" id="chatInput" rows="1" placeholder="Ask Mayur anything about Indian languages..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+            <button class="chat-send" onclick="sendChat()">➤</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LESSON MODAL -->
+<div class="modal-overlay" id="lessonModal" style="display:none;">
+  <div class="modal" style="max-width:640px;width:100%;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <div>
+        <div id="modalLessonNum" style="font-size:0.78rem;font-weight:700;color:#7C3AED;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;"></div>
+        <h3 id="modalLessonTitle" style="font-size:1.2rem;font-weight:800;color:var(--text);"></h3>
+      </div>
+      <button onclick="closeLessonModal()" style="background:var(--bg);border:none;width:36px;height:36px;border-radius:50%;font-size:1.1rem;cursor:pointer;color:var(--muted);">✕</button>
+    </div>
+
+    <div id="modalContent" class="lesson-modal-body" style="margin-bottom:24px;max-height:360px;overflow-y:auto;"></div>
+
+    <div style="background:#7C3AED11;border-radius:12px;padding:14px 16px;margin-bottom:20px;font-size:0.85rem;color:var(--muted);">
+      💡 <strong>Tip:</strong> Click 🔊 to hear pronunciation. Practice each word 3 times before moving on!
+    </div>
+
+    <div style="display:flex;gap:12px;">
+      <button class="btn btn-primary" id="completeBtn" style="flex:1;justify-content:center;background:#7C3AED;" onclick="completeLevelLesson()">✅ Complete Lesson (+XP)</button>
+      <button onclick="closeLessonModal()" class="btn btn-outline">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/nav-auth-sync.js') }}"></script>
+<script src="{{ url_for('static', filename='js/lesson-data.js') }}"></script>
+<script src="{{ url_for('static', filename='js/level3.js') }}"></script>
+<script src="{{ url_for('static', filename='js/level-page.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ai-tutor.js') }}"></script>
+</body>
+</html>

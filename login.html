@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login – IndicLearn AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    body{font-family:'Poppins',sans-serif;}
+    .login-wrap{min-height:calc(100vh - 68px);display:flex;align-items:center;justify-content:center;padding:40px 20px;background:linear-gradient(135deg,#FFF8F5,#F5F0FF);}
+    .login-card{background:white;border-radius:20px;padding:40px;max-width:440px;width:100%;border:1px solid var(--border);box-shadow:0 8px 32px rgba(0,0,0,0.1);}
+    .tabs{display:flex;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:24px;}
+    .tab-btn{flex:1;padding:10px;border-radius:8px;font-weight:700;font-size:.9rem;border:none;cursor:pointer;background:none;color:var(--muted);transition:all .3s;}
+    .tab-btn.active{background:white;color:var(--primary);box-shadow:0 2px 8px rgba(0,0,0,.08);}
+    .social-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+    .social-btn{padding:12px;border-radius:12px;border:2px solid var(--border);background:white;font-weight:600;font-size:.88rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--text);transition:all .2s;}
+    .social-btn:hover{border-color:var(--primary);}
+    .divider{text-align:center;color:var(--muted);font-size:.82rem;margin:16px 0;position:relative;}
+    .divider::before,.divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:var(--border);}
+    .divider::before{left:0;}.divider::after{right:0;}
+    .avatar-grid{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px;}
+    .avatar-opt{width:44px;height:44px;border-radius:50%;border:3px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.4rem;cursor:pointer;transition:all .2s;}
+    .avatar-opt:hover,.avatar-opt.selected{border-color:var(--primary);transform:scale(1.1);}
+    .backend-status{display:flex;align-items:center;gap:6px;font-size:.75rem;margin-bottom:14px;padding:6px 12px;border-radius:8px;background:var(--bg);}
+    .status-dot{width:8px;height:8px;border-radius:50%;}
+    .status-dot.online{background:#10B981;}.status-dot.offline{background:#EF4444;}
+  </style>
+</head>
+<body>
+
+<div class="login-wrap">
+  <div class="login-card">
+    <div style="text-align:center;margin-bottom:24px;">
+      <div style="font-size:2.5rem;margin-bottom:8px;">🪔</div>
+      <h2 style="font-size:1.4rem;font-weight:800;margin-bottom:4px;">Welcome to IndicLearn AI</h2>
+      <p style="color:var(--muted);font-size:.88rem;">Sign in to save your progress across devices</p>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label class="form-label">📧 Email</label>
+        <input type="email" class="form-input" id="loginEmail" placeholder="you@example.com" required/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">🔒 Password</label>
+        <input type="password" class="form-input" id="loginPassword" placeholder="••••••••" required/>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px;" id="loginBtn">
+        🚀 Sign In
+      </button>
+      <p style="text-align:center;margin-top:16px;font-size:.82rem;color:var(--muted);">
+        No account? <a href="#" onclick="switchTab('register')" style="color:var(--primary);font-weight:700;">Register free →</a>
+      </p>
+    </form>
+
+    <!-- REGISTER FORM -->
+    <form id="registerForm" style="display:none;" onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <label class="form-label">😊 Choose Avatar</label>
+        <div class="avatar-grid" id="avatarGrid">
+          <div class="avatar-opt selected" data-avatar="😊" onclick="selectAvatar(this)">😊</div>
+          <div class="avatar-opt" data-avatar="🎓" onclick="selectAvatar(this)">🎓</div>
+          <div class="avatar-opt" data-avatar="🦁" onclick="selectAvatar(this)">🦁</div>
+          <div class="avatar-opt" data-avatar="🌸" onclick="selectAvatar(this)">🌸</div>
+          <div class="avatar-opt" data-avatar="⭐" onclick="selectAvatar(this)">⭐</div>
+          <div class="avatar-opt" data-avatar="🦚" onclick="selectAvatar(this)">🦚</div>
+          <div class="avatar-opt" data-avatar="🏆" onclick="selectAvatar(this)">🏆</div>
+          <div class="avatar-opt" data-avatar="🎨" onclick="selectAvatar(this)">🎨</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">👤 Username</label>
+        <input type="text" class="form-input" id="regName" placeholder="Your name" required/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">📧 Email</label>
+        <input type="email" class="form-input" id="regEmail" placeholder="you@example.com" required/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">🔒 Password (min 6 chars)</label>
+        <input type="password" class="form-input" id="regPassword" placeholder="Min. 6 characters" required minlength="6"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">🌍 Language to Learn</label>
+        <select class="form-input" id="regLanguage">
+          <option>Tamil</option><option selected>Hindi</option><option>Telugu</option>
+          <option>Kannada</option><option>Malayalam</option><option>Bengali</option>
+          <option>Marathi</option><option>Gujarati</option><option>Punjabi</option>
+          <option>Urdu</option><option>Sanskrit</option><option>Nepali</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px;" id="registerBtn">
+        ✨ Create Account
+      </button>
+      <p style="text-align:center;margin-top:16px;font-size:.82rem;color:var(--muted);">
+        Have account? <a href="#" onclick="switchTab('login')" style="color:var(--primary);font-weight:700;">Sign in →</a>
+      </p>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+<script>
+  let selectedAvatar = '😊';
+
+  function switchTab(tab) {
+    document.getElementById('loginForm').style.display    = tab==='login'    ? 'block':'none';
+    document.getElementById('registerForm').style.display = tab==='register' ? 'block':'none';
+  }
+
+  function selectAvatar(el) {
+    document.querySelectorAll('.avatar-opt').forEach(a=>a.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedAvatar = el.dataset.avatar;
+  }
+
+  // FIX: called right before we store the newly logged-in / newly
+  // registered user. Progress (completed lessons, XP, streak, badges)
+  // lives under one global localStorage key ('indiclearn_progress'),
+  // not scoped per-account. Without this, logging in as a DIFFERENT
+  // user on the same browser showed the PREVIOUS user's Beginner/
+  // Intermediate/Advanced completion (e.g. "10/10 Completed" on a
+  // brand-new account). Clearing it here guarantees every login starts
+  // from a clean slate that belongs to that account only.
+  function clearStalePreviousAccountData() {
+    localStorage.removeItem('indiclearn_progress');
+  }
+
+  // ── LOGIN: server-verified ONLY. No offline/localStorage fallback —
+  // that used to let anyone "log in" with a wrong password whenever the
+  // backend health-check failed. Now if the server can't be reached,
+  // we tell the user clearly instead of silently granting access. ──────
+  async function handleLogin(e) {
+    e.preventDefault();
+    const email    = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const btn      = document.getElementById('loginBtn');
+    btn.textContent = '⏳ Signing in...'; btn.disabled = true;
+
+    let res;
+    try {
+      res = await Auth.login(email, password);
+    } catch (err) {
+      btn.textContent = '🚀 Sign In'; btn.disabled = false;
+      showToast('❌ Could not reach the server. Please try again.');
+      return;
+    }
+
+    btn.textContent = '🚀 Sign In'; btn.disabled = false;
+
+    if (res.success) {
+      clearStalePreviousAccountData();
+      localStorage.setItem('indiclearn_user', JSON.stringify(res.data.user));
+      if (res.data.user.language) localStorage.setItem('indiclearn_lang', res.data.user.language);
+      showToast('✅ Welcome back, ' + res.data.user.username + '!');
+      // If the user was redirected here from a protected page (e.g. they
+      // clicked "Start Learning" while logged out), ?next=/that/page is
+      // set — send them back there. Otherwise default to /language.
+      const params = new URLSearchParams(window.location.search);
+      const next = params.get('next') || '/language';
+      setTimeout(() => window.location.href = next, 1200);
+    } else {
+      showToast('❌ ' + res.message);
+    }
+  }
+
+  // ── REGISTER: server-verified ONLY, same reasoning as login above. ──
+  async function handleRegister(e) {
+    e.preventDefault();
+    const username = document.getElementById('regName').value.trim();
+    const email    = document.getElementById('regEmail').value.trim();
+    const password = document.getElementById('regPassword').value;
+    const language = document.getElementById('regLanguage').value;
+    const btn      = document.getElementById('registerBtn');
+    btn.textContent = '⏳ Creating...'; btn.disabled = true;
+
+    let res;
+    try {
+      res = await Auth.register(username, email, password, language, selectedAvatar);
+    } catch (err) {
+      btn.textContent = '✨ Create Account'; btn.disabled = false;
+      showToast('❌ Could not reach the server. Please try again.');
+      return;
+    }
+
+    btn.textContent = '✨ Create Account'; btn.disabled = false;
+
+    if (res.success) {
+      clearStalePreviousAccountData();
+      localStorage.setItem('indiclearn_user', JSON.stringify(res.data.user));
+      localStorage.setItem('indiclearn_lang', language);
+      typeof triggerConfetti==='function' && triggerConfetti();
+      showToast('🎉 Welcome to IndicLearn AI, ' + username + '!');
+      setTimeout(()=>window.location.href='/language',1400);
+    } else {
+      showToast('❌ ' + res.message);
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Choose Language – IndicLearn AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="{{ url_for('home') }}" class="nav-logo"><div class="logo-icon">🪔</div>IndicLearn <span>AI</span></a>
+    <div class="nav-links">
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('language') }}" class="active">Languages</a>
+      <a href="{{ url_for('learn') }}">Learn</a>
+      <a href="{{ url_for('quiz') }}">Quiz</a>
+      <a href="{{ url_for('progress') }}">Progress</a>
+      <a href="{{ url_for('vocab_chat') }}">Vocabulary</a>
+    </div>
+    <div class="nav-btns">
+      <a href="{{ url_for('login') }}" class="btn btn-outline" id="loginBtnNav">Login</a>
+      <button class="btn btn-outline" id="logoutBtnNav" style="display:none;">Logout</button>
+      <a href="{{ url_for('language') }}" class="btn btn-primary">Start Free →</a>
+      <button class="hamburger" onclick="toggleMenu()">☰</button>
+    </div>
+  </div>
+  <div id="mobileMenu" style="display:none;background:white;border-top:1px solid var(--border);padding:16px 24px;">
+    <a href="{{ url_for('home') }}" style="display:block;padding:10px;font-weight:600;">🏠 Home</a>
+    <a href="{{ url_for('language') }}" style="display:block;padding:10px;font-weight:600;">🌍 Languages</a>
+    <a href="{{ url_for('learn') }}" style="display:block;padding:10px;font-weight:600;">📚 Learn</a>
+    <a href="{{ url_for('quiz') }}" style="display:block;padding:10px;font-weight:600;">🎯 Quiz</a>
+    <a href="{{ url_for('progress') }}" style="display:block;padding:10px;font-weight:600;">📊 Progress</a>
+    <a href="{{ url_for('vocab_chat') }}" style="display:block;padding:10px;font-weight:600;color:var(--primary);">💬 Vocabulary AI</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container">
+    <div style="font-size:3rem;margin-bottom:12px;">🌍</div>
+    <h1>Choose Your <span>Language</span></h1>
+    <p>All 22 constitutionally scheduled Indian languages. Start with any — switch anytime.</p>
+  </div>
+</div>
+
+<section style="padding:60px 0;background:var(--bg);">
+  <div class="container">
+    <div class="toolbar">
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search language, region..." oninput="filterLangs()"/>
+      </div>
+      <div class="filter-row" id="filterRow">
+        <button class="filter-chip active" onclick="setFilter('All',this)">All (22)</button>
+        <button class="filter-chip" onclick="setFilter('Beginner',this)">🟢 Beginner</button>
+        <button class="filter-chip" onclick="setFilter('Intermediate',this)">🟡 Intermediate</button>
+        <button class="filter-chip" onclick="setFilter('Challenging',this)">🟠 Challenging</button>
+        <button class="filter-chip" onclick="setFilter('Expert',this)">🔴 Expert</button>
+      </div>
+    </div>
+    <p id="resultCount" style="color:var(--muted);font-size:.88rem;margin-bottom:20px;"></p>
+    <div class="languages-grid" id="langGrid"></div>
+  </div>
+</section>
+
+<div class="modal-overlay" id="langModal" style="display:none;">
+  <div class="modal" style="max-width:600px;width:100%;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;">
+      <div>
+        <div id="modalNative" style="font-size:2.2rem;font-weight:800;color:var(--text);"></div>
+        <div id="modalName" style="font-size:1.1rem;font-weight:700;color:var(--muted);"></div>
+      </div>
+      <div id="modalEmoji" style="font-size:3rem;"></div>
+    </div>
+    <div id="modalGreetings" style="background:var(--bg);border-radius:14px;padding:20px;margin-bottom:20px;"></div>
+    <div id="modalVocab" style="margin-bottom:24px;"></div>
+    <div style="display:flex;gap:12px;">
+      <button class="btn btn-primary" style="flex:1;justify-content:center;" id="modalStartBtn">🚀 Start Learning</button>
+      <button class="btn btn-outline" onclick="closeLangModal()" style="padding:12px 20px;">✕ Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/nav-auth-sync.js') }}"></script>
+<script src="{{ url_for('static', filename='js/language.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vocab-widget.js') }}"></script>
+<script>function toggleMenu(){const m=document.getElementById('mobileMenu');m.style.display=m.style.display==='none'?'block':'none';}</script>
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+</body>
+</html>
