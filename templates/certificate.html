@@ -17,11 +17,28 @@
       <a href="{{ url_for('learn') }}">Learn</a>
       <a href="{{ url_for('quiz') }}">Quiz</a>
       <a href="{{ url_for('progress') }}">Progress</a>
+      <a href="{{ url_for('vocab_chat') }}">Vocabulary</a>
+      <a href="{{ url_for('about') }}">About</a>
       <a href="{{ url_for('certificate') }}" class="active">Certificate</a>
     </div>
     <div class="nav-btns">
       <a href="{{ url_for('login') }}" class="btn btn-outline" id="loginBtnNav">Login</a>
       <button class="btn btn-outline" id="logoutBtnNav" style="display:none;">Logout</button>
+      <button class="hamburger" onclick="toggleMenu()" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+  <div id="mobileMenu">
+    <a href="{{ url_for('home') }}">🏠 Home</a>
+    <a href="{{ url_for('language') }}">🌍 Languages</a>
+    <a href="{{ url_for('learn') }}">📚 Learn</a>
+    <a href="{{ url_for('quiz') }}">🎯 Quiz</a>
+    <a href="{{ url_for('progress') }}">📊 Progress</a>
+    <a href="{{ url_for('vocab_chat') }}" style="color:var(--primary);">💬 Vocabulary AI</a>
+    <a href="{{ url_for('about') }}">ℹ️ About</a>
+    <a href="{{ url_for('certificate') }}" class="active">🏆 Certificate</a>
+    <div class="mobile-menu-actions">
+      <a href="{{ url_for('login') }}" class="btn btn-outline" id="mobileLoginBtn">Login</a>
+      <button class="btn btn-outline" id="mobileLogoutBtn" style="display:none;">Logout</button>
     </div>
   </div>
 </nav>
@@ -29,14 +46,46 @@
 <div class="page-header">
   <div class="container">
     <div style="font-size:3rem;margin-bottom:12px;">🏆</div>
-    <h1>Your <span>Certificate</span></h1>
-    <p>Placeholder page — wire up your existing certificate content/design here.</p>
+    <h1>Your <span>Certificates</span></h1>
+    <p>Earn and download official completion certificates when you finish all 30 lessons in a language.</p>
   </div>
 </div>
+
+<section class="section-pad" style="background:var(--bg);">
+  <div class="container">
+    <div class="card" style="padding:28px;max-width:760px;margin:0 auto;">
+      <h2 style="font-size:1.15rem;font-weight:800;margin-bottom:16px;">🎓 Earned Certificates</h2>
+      <div id="certPageList" style="display:flex;flex-direction:column;gap:12px;"></div>
+      <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="{{ url_for('learn') }}" class="btn btn-primary">📚 Continue Learning</a>
+        <a href="{{ url_for('progress') }}" class="btn btn-outline">📊 View Progress</a>
+      </div>
+    </div>
+  </div>
+</section>
 
 <div class="toast" id="toast"></div>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 <script src="{{ url_for('static', filename='js/api.js') }}"></script>
 <script src="{{ url_for('static', filename='js/nav-auth-sync.js') }}"></script>
+<script src="{{ url_for('static', filename='js/certificate.js') }}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const container = document.getElementById('certPageList');
+    if (!container) return;
+    const langs = (typeof getCompletedLanguages === 'function') ? getCompletedLanguages() : [];
+    if (!langs.length) {
+      container.innerHTML = '<p style="color:var(--muted);font-size:.9rem;">You have not unlocked a certificate yet. Complete all 30 lessons in any language to earn one!</p>';
+      return;
+    }
+    container.innerHTML = langs.map(lang => `
+      <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--bg);border-radius:12px;border:1px solid var(--border);flex-wrap:wrap;">
+        <span style="font-size:1.5rem;">📜</span>
+        <span style="font-weight:700;color:var(--text);">${lang}</span>
+        <span style="margin-left:auto;font-size:.75rem;color:#10B981;font-weight:700;">30/30 Complete</span>
+        <button class="btn btn-primary" style="padding:8px 16px;font-size:.82rem;" onclick="openCertificateModal('${lang.replace(/'/g, "\\'")}')">View Certificate</button>
+      </div>`).join('');
+  });
+</script>
 </body>
 </html>

@@ -11,6 +11,7 @@ from utils.helpers import success, error, track_activity
 lesson_bp = Blueprint('lesson', __name__)
 
 @lesson_bp.route('/<int:lesson_id>', methods=['GET'])
+@jwt_required()
 def get_lesson(lesson_id):
     lesson = Lesson.query.get(lesson_id)
     if not lesson:
@@ -20,6 +21,7 @@ def get_lesson(lesson_id):
     return success(data)
 
 @lesson_bp.route('/<int:lesson_id>/words', methods=['GET'])
+@jwt_required()
 def get_words(lesson_id):
     lesson = Lesson.query.get(lesson_id)
     if not lesson:
@@ -27,6 +29,7 @@ def get_words(lesson_id):
     return success([w.to_dict() for w in lesson.words])
 
 @lesson_bp.route('/<int:lesson_id>/quiz', methods=['GET'])
+@jwt_required()
 def get_quiz(lesson_id):
     quizzes = Quiz.query.filter_by(lesson_id=lesson_id).all()
     return success([q.to_dict() for q in quizzes])

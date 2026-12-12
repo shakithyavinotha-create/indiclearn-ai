@@ -17,6 +17,7 @@ def page_login_required(f):
         try:
             verify_jwt_in_request(locations=["cookies"])
         except Exception:
-            return redirect(url_for('login', next=request.path))
+            next_target = request.full_path.rstrip("?") if request.query_string else request.path
+            return redirect(url_for("login", next=next_target, msg="learn"))
         return f(*args, **kwargs)
     return wrapper

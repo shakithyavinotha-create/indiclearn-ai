@@ -64,7 +64,9 @@ const Auth = {
     try { await apiFetch('/auth/logout', { method: 'POST' }); } catch (e) {}
     clearToken();
     localStorage.removeItem('indiclearn_user');
-    window.location.href = '/login';
+    localStorage.removeItem('indiclearn_progress');
+    localStorage.removeItem('indiclearn_lang');
+    window.location.href = '/';
   },
 
   async updateProfile(data) {

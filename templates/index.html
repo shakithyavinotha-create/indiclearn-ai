@@ -16,42 +16,34 @@
     .feature-card p{font-size:.85rem;color:var(--muted);line-height:1.6;}
     .lang-pill{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:white;border-radius:50px;text-decoration:none;color:var(--text);font-weight:600;font-size:.88rem;transition:all .2s;border-width:2px;border-style:solid;}
     .lang-pill:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,0,0,.1);}
+    .home-langs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:14px;margin-bottom:32px;}
+    .home-lang-card{display:flex;align-items:center;gap:12px;padding:14px 16px;background:white;border-radius:14px;text-decoration:none;color:var(--text);border:2px solid var(--border);box-shadow:0 2px 10px rgba(0,0,0,.04);transition:all .22s;min-width:0;}
+    .home-lang-card:hover{transform:translateY(-3px);border-color:var(--lang-accent,var(--primary));box-shadow:0 8px 22px rgba(0,0,0,.09);}
+    .home-lang-emoji{font-size:1.65rem;flex-shrink:0;line-height:1;}
+    .home-lang-info{min-width:0;flex:1;}
+    .home-lang-native{font-size:.98rem;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .home-lang-name{font-size:.78rem;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .home-lang-arrow{font-size:.85rem;color:var(--lang-accent,var(--primary));font-weight:700;flex-shrink:0;}
     .steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;text-align:center;}
     .step-card{padding:28px 20px;}
     .step-num{width:48px;height:48px;border-radius:50%;background:var(--gradient);color:white;font-size:1.2rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;}
     .step-card h4{font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:8px;}
     .step-card p{font-size:.82rem;color:var(--muted);line-height:1.6;}
+    @media(max-width:768px){
+      .home-langs-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+    }
+    @media(max-width:480px){
+      .feature-grid,.steps-grid{grid-template-columns:1fr;}
+      .feature-card{padding:20px;}
+      .home-langs-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+      .home-lang-card{padding:11px 10px;gap:8px;}
+      .home-lang-emoji{font-size:1.3rem;}
+      .home-lang-native{font-size:.86rem;}
+      .home-lang-name{font-size:.7rem;}
+      .home-lang-arrow{display:none;}
+    }
   </style>
 </head>
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-
-    const loginBtn = document.getElementById("loginBtnNav");
-    const logoutBtn = document.getElementById("logoutBtnNav");
-
-    const user = localStorage.getItem("indiclearn_user");
-
-    if (user) {
-        loginBtn.style.display = "none";
-        logoutBtn.style.display = "inline-block";
-    } else {
-        loginBtn.style.display = "inline-block";
-        logoutBtn.style.display = "none";
-    }
-
-    logoutBtn.addEventListener("click", function () {
-
-        localStorage.removeItem("indiclearn_user");
-        localStorage.removeItem("access_token");
-        localStorage.removeItem("refresh_token");
-
-        alert("Logged out successfully!");
-
-        window.location.href = "/";
-    });
-
-});
-</script>
 <body>
 
 <!-- NAVBAR -->
@@ -67,30 +59,28 @@ document.addEventListener("DOMContentLoaded", function () {
       <a href="{{ url_for('quiz') }}">Quiz</a>
       <a href="{{ url_for('progress') }}">Progress</a>
       <a href="{{ url_for('vocab_chat') }}">Vocabulary</a>
+      <a href="{{ url_for('about') }}">About</a>
     </div>
     <div class="nav-btns">
-    <a href="{{ url_for('login') }}" class="btn btn-outline" id="loginBtnNav">
-        Login
-    </a>
-
-    <button class="btn btn-outline" id="logoutBtnNav" style="display:none;">
-        Logout
-    </button>
-
-    <a href="{{ url_for('language') }}" class="btn btn-primary">
-        Start Free →
-    </a>
-
-    <button class="hamburger" onclick="toggleMenu()">☰</button>
-</div>
+      <a href="{{ url_for('login') }}" class="btn btn-outline" id="loginBtnNav">Login</a>
+      <button class="btn btn-outline" id="logoutBtnNav" style="display:none;">Logout</button>
+      <a href="{{ url_for('language') }}" class="btn btn-primary nav-cta-desktop">Start Free →</a>
+      <button class="hamburger" onclick="toggleMenu()" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+    </div>
   </div>
-  <div id="mobileMenu" style="display:none;background:white;border-top:1px solid var(--border);padding:16px 24px;">
-    <a href="{{ url_for('home') }}" style="display:block;padding:10px;font-weight:600;">🏠 Home</a>
-    <a href="{{ url_for('language') }}" style="display:block;padding:10px;font-weight:600;">🌍 Languages</a>
-    <a href="{{ url_for('learn') }}" style="display:block;padding:10px;font-weight:600;">📚 Learn</a>
-    <a href="{{ url_for('quiz') }}" style="display:block;padding:10px;font-weight:600;">🎯 Quiz</a>
-    <a href="{{ url_for('progress') }}" style="display:block;padding:10px;font-weight:600;">📊 Progress</a>
-    <a href="{{ url_for('vocab_chat') }}" style="display:block;padding:10px;font-weight:600;color:var(--primary);">💬 Vocabulary AI</a>
+  <div id="mobileMenu">
+    <a href="{{ url_for('home') }}" class="active">🏠 Home</a>
+    <a href="{{ url_for('language') }}">🌍 Languages</a>
+    <a href="{{ url_for('learn') }}">📚 Learn</a>
+    <a href="{{ url_for('quiz') }}">🎯 Quiz</a>
+    <a href="{{ url_for('progress') }}">📊 Progress</a>
+    <a href="{{ url_for('vocab_chat') }}" style="color:var(--primary);">💬 Vocabulary AI</a>
+    <a href="{{ url_for('about') }}">ℹ️ About</a>
+    <div class="mobile-menu-actions">
+      <a href="{{ url_for('login') }}" class="btn btn-outline" id="mobileLoginBtn">Login</a>
+      <button class="btn btn-outline" id="mobileLogoutBtn" style="display:none;">Logout</button>
+      <a href="{{ url_for('language') }}" class="btn btn-primary">Start Free →</a>
+    </div>
   </div>
 </nav>
 
@@ -137,7 +127,7 @@ document.addEventListener("DOMContentLoaded", function () {
       <div class="feature-card">
         <div class="feature-icon">🤖</div>
         <h3>AI Vocabulary Tutor</h3>
-        <p>Search any word and get instant native script translation, pronunciation, and example sentences powered by Claude AI.</p>
+        <p>Search any word and get instant native script translation, pronunciation, and example sentences powered by Google Gemini AI.</p>
       </div>
 
       <div class="feature-card">
@@ -175,31 +165,39 @@ document.addEventListener("DOMContentLoaded", function () {
 </section>
 
 <!-- LANGUAGES PREVIEW -->
-<section style="padding:80px 0;background:var(--bg);">
+<section style="padding:80px 0;background:var(--bg);" id="languagesSection">
   <div class="container">
     <div style="text-align:center;margin-bottom:40px;">
       <div class="section-label">Languages</div>
-      <h2 class="section-title">Start with any of <span>22 languages</span></h2>
+      <h2 class="section-title">Start with any of <span>22 Indian languages</span></h2>
+      <p style="color:var(--muted);font-size:.92rem;margin-top:8px;">Explore all 22 languages below. Sign in or register to start learning any language.</p>
     </div>
-    <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-bottom:32px;">
-
-      <a href="{{ url_for('language') }}" class="lang-pill" style="border-color:#9C27B020;" onmouseover="this.style.borderColor='#9C27B0';this.style.color='#9C27B0'" onmouseout="this.style.borderColor='#9C27B020';this.style.color='var(--text)'">☀️ Tamil</a>
-      <a href="{{ url_for('language') }}" class="lang-pill" style="border-color:#FF6B3520;" onmouseover="this.style.borderColor='#FF6B35';this.style.color='#FF6B35'" onmouseout="this.style.borderColor='#FF6B3520';this.style.color='var(--text)'">🔶 Hindi</a>
-      <a href="{{ url_for('language') }}" class="lang-pill" style="border-color:#2196F320;" onmouseover="this.style.borderColor='#2196F3';this.style.color='#2196F3'" onmouseout="this.style.borderColor='#2196F320';this.style.color='var(--text)'">💎 Telugu</a>
-      <a href="{{ url_for('language') }}" class="lang-pill" style="border-color:#F4433620;" onmouseover="this.style.borderColor='#F44336';this.style.color='#F44336'" onmouseout="this.style.borderColor='#F4433620';this.style.color='var(--text)'">🌺 Kannada</a>
-      <a href="{{ url_for('language') }}" class="lang-pill" style="border-color:#00968820;" onmouseover="this.style.borderColor='#009688';this.style.color='#009688'" onmouseout="this.style.borderColor='#00968820';this.style.color='var(--text)'">🌴 Malayalam</a>
-      <a href="{{ url_for('language') }}" class="lang-pill" style="border-color:#4CAF5020;" onmouseover="this.style.borderColor='#4CAF50';this.style.color='#4CAF50'" onmouseout="this.style.borderColor='#4CAF5020';this.style.color='var(--text)'">🌸 Bengali</a>
-      <a href="{{ url_for('language') }}" class="lang-pill" style="border-color:#FF980020;" onmouseover="this.style.borderColor='#FF9800';this.style.color='#FF9800'" onmouseout="this.style.borderColor='#FF980020';this.style.color='var(--text)'">⚔️ Marathi</a>
-      <a href="{{ url_for('language') }}" class="lang-pill" style="border-color:#00BCD420;" onmouseover="this.style.borderColor='#00BCD4';this.style.color='#00BCD4'" onmouseout="this.style.borderColor='#00BCD420';this.style.color='var(--text)'">🪔 Gujarati</a>
-      <a href="{{ url_for('language') }}" class="lang-pill" style="border-color:#FF572220;" onmouseover="this.style.borderColor='#FF5722';this.style.color='#FF5722'" onmouseout="this.style.borderColor='#FF572220';this.style.color='var(--text)'">🌾 Punjabi</a>
-      <a href="{{ url_for('language') }}" class="lang-pill" style="border-color:#3F51B520;" onmouseover="this.style.borderColor='#3F51B5';this.style.color='#3F51B5'" onmouseout="this.style.borderColor='#3F51B520';this.style.color='var(--text)'">🌙 Urdu</a>
-      <a href="{{ url_for('language') }}" class="lang-pill" style="border-color:#8BC34A20;" onmouseover="this.style.borderColor='#8BC34A';this.style.color='#8BC34A'" onmouseout="this.style.borderColor='#8BC34A20';this.style.color='var(--text)'">🎭 Odia</a>
-      <a href="{{ url_for('language') }}" class="lang-pill" style="border-color:#FFC10720;" onmouseover="this.style.borderColor='#FFC107';this.style.color='#FFC107'" onmouseout="this.style.borderColor='#FFC10720';this.style.color='var(--text)'">🕉️ Sanskrit</a>
-
-      <a href="{{ url_for('language') }}" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:linear-gradient(135deg,#FF6B35,#FF9A6C);border:none;border-radius:50px;text-decoration:none;color:white;font-weight:700;font-size:.88rem;">+10 more →</a>
+    <div class="home-langs-grid" id="homeLangGrid">
+      <a href="{{ url_for('learn', lang='Tamil') }}" class="home-lang-card" style="--lang-accent:#9C27B0;" onclick="return handleHomeLanguageClick(event, 'Tamil')"><span class="home-lang-emoji">☀️</span><div class="home-lang-info"><div class="home-lang-native">தமிழ்</div><div class="home-lang-name">Tamil · Tamil Nadu · 80M</div></div><span class="home-lang-arrow">→</span></a>
+      <a href="{{ url_for('learn', lang='Hindi') }}" class="home-lang-card" style="--lang-accent:#FF6B35;" onclick="return handleHomeLanguageClick(event, 'Hindi')"><span class="home-lang-emoji">🔶</span><div class="home-lang-info"><div class="home-lang-native">हिन्दी</div><div class="home-lang-name">Hindi · North India · 600M</div></div><span class="home-lang-arrow">→</span></a>
+      <a href="{{ url_for('learn', lang='Telugu') }}" class="home-lang-card" style="--lang-accent:#2196F3;" onclick="return handleHomeLanguageClick(event, 'Telugu')"><span class="home-lang-emoji">💎</span><div class="home-lang-info"><div class="home-lang-native">తెలుగు</div><div class="home-lang-name">Telugu · Andhra · 82M</div></div><span class="home-lang-arrow">→</span></a>
+      <a href="{{ url_for('learn', lang='Kannada') }}" class="home-lang-card" style="--lang-accent:#F44336;" onclick="return handleHomeLanguageClick(event, 'Kannada')"><span class="home-lang-emoji">🌺</span><div class="home-lang-info"><div class="home-lang-native">ಕನ್ನಡ</div><div class="home-lang-name">Kannada · Karnataka · 43M</div></div><span class="home-lang-arrow">→</span></a>
+      <a href="{{ url_for('learn', lang='Malayalam') }}" class="home-lang-card" style="--lang-accent:#009688;" onclick="return handleHomeLanguageClick(event, 'Malayalam')"><span class="home-lang-emoji">🌴</span><div class="home-lang-info"><div class="home-lang-native">മലയാളം</div><div class="home-lang-name">Malayalam · Kerala · 38M</div></div><span class="home-lang-arrow">→</span></a>
+      <a href="{{ url_for('learn', lang='Bengali') }}" class="home-lang-card" style="--lang-accent:#4CAF50;" onclick="return handleHomeLanguageClick(event, 'Bengali')"><span class="home-lang-emoji">🌸</span><div class="home-lang-info"><div class="home-lang-native">বাংলা</div><div class="home-lang-name">Bengali · West Bengal · 230M</div></div><span class="home-lang-arrow">→</span></a>
+      <a href="{{ url_for('learn', lang='Marathi') }}" class="home-lang-card" style="--lang-accent:#FF9800;" onclick="return handleHomeLanguageClick(event, 'Marathi')"><span class="home-lang-emoji">⚔️</span><div class="home-lang-info"><div class="home-lang-native">मराठी</div><div class="home-lang-name">Marathi · Maharashtra · 83M</div></div><span class="home-lang-arrow">→</span></a>
+      <a href="{{ url_for('learn', lang='Gujarati') }}" class="home-lang-card" style="--lang-accent:#00BCD4;" onclick="return handleHomeLanguageClick(event, 'Gujarati')"><span class="home-lang-emoji">🪔</span><div class="home-lang-info"><div class="home-lang-native">ગુજરાતી</div><div class="home-lang-name">Gujarati · Gujarat · 56M</div></div><span class="home-lang-arrow">→</span></a>
+      <a href="{{ url_for('learn', lang='Punjabi') }}" class="home-lang-card" style="--lang-accent:#FF5722;" onclick="return handleHomeLanguageClick(event, 'Punjabi')"><span class="home-lang-emoji">🌾</span><div class="home-lang-info"><div class="home-lang-native">ਪੰਜਾਬੀ</div><div class="home-lang-name">Punjabi · Punjab · 33M</div></div><span class="home-lang-arrow">→</span></a>
+      <a href="{{ url_for('learn', lang='Odia') }}" class="home-lang-card" style="--lang-accent:#8BC34A;" onclick="return handleHomeLanguageClick(event, 'Odia')"><span class="home-lang-emoji">🎭</span><div class="home-lang-info"><div class="home-lang-native">ଓଡ଼ିଆ</div><div class="home-lang-name">Odia · Odisha · 37M</div></div><span class="home-lang-arrow">→</span></a>
+      <a href="{{ url_for('learn', lang='Assamese') }}" class="home-lang-card" style="--lang-accent:#607D8B;" onclick="return handleHomeLanguageClick(event, 'Assamese')"><span class="home-lang-emoji">🦚</span><div class="home-lang-info"><div class="home-lang-native">অসমীয়া</div><div class="home-lang-name">Assamese · Assam · 23M</div></div><span class="home-lang-arrow">→</span></a>
+      <a href="{{ url_for('learn', lang='Urdu') }}" class="home-lang-card" style="--lang-accent:#3F51B5;" onclick="return handleHomeLanguageClick(event, 'Urdu')"><span class="home-lang-emoji">🌙</span><div class="home-lang-info"><div class="home-lang-native">اردو</div><div class="home-lang-name">Urdu · UP, Hyderabad · 51M</div></div><span class="home-lang-arrow">→</span></a>
+      <a href="{{ url_for('learn', lang='Sanskrit') }}" class="home-lang-card" style="--lang-accent:#FFC107;" onclick="return handleHomeLanguageClick(event, 'Sanskrit')"><span class="home-lang-emoji">🕉️</span><div class="home-lang-info"><div class="home-lang-native">संस्कृत</div><div class="home-lang-name">Sanskrit · Pan India · 24K+</div></div><span class="home-lang-arrow">→</span></a>
+      <a href="{{ url_for('learn', lang='Konkani') }}" class="home-lang-card" style="--lang-accent:#00897B;" onclick="return handleHomeLanguageClick(event, 'Konkani')"><span class="home-lang-emoji">🏖️</span><div class="home-lang-info"><div class="home-lang-native">कोंकणी</div><div class="home-lang-name">Konkani · Goa · 7.4M</div></div><span class="home-lang-arrow">→</span></a>
+      <a href="{{ url_for('learn', lang='Manipuri') }}" class="home-lang-card" style="--lang-accent:#AB47BC;" onclick="return handleHomeLanguageClick(event, 'Manipuri')"><span class="home-lang-emoji">💃</span><div class="home-lang-info"><div class="home-lang-native">মৈতৈ</div><div class="home-lang-name">Manipuri · Manipur · 1.8M</div></div><span class="home-lang-arrow">→</span></a>
+      <a href="{{ url_for('learn', lang='Nepali') }}" class="home-lang-card" style="--lang-accent:#43A047;" onclick="return handleHomeLanguageClick(event, 'Nepali')"><span class="home-lang-emoji">🗻</span><div class="home-lang-info"><div class="home-lang-native">नेपाली</div><div class="home-lang-name">Nepali · Sikkim · 16M</div></div><span class="home-lang-arrow">→</span></a>
+      <a href="{{ url_for('learn', lang='Kashmiri') }}" class="home-lang-card" style="--lang-accent:#E91E63;" onclick="return handleHomeLanguageClick(event, 'Kashmiri')"><span class="home-lang-emoji">❄️</span><div class="home-lang-info"><div class="home-lang-native">كٲشُر</div><div class="home-lang-name">Kashmiri · J&amp;K · 7M</div></div><span class="home-lang-arrow">→</span></a>
+      <a href="{{ url_for('learn', lang='Sindhi') }}" class="home-lang-card" style="--lang-accent:#FF6F00;" onclick="return handleHomeLanguageClick(event, 'Sindhi')"><span class="home-lang-emoji">🌅</span><div class="home-lang-info"><div class="home-lang-native">سنڌي</div><div class="home-lang-name">Sindhi · Gujarat · 32M</div></div><span class="home-lang-arrow">→</span></a>
+      <a href="{{ url_for('learn', lang='Maithili') }}" class="home-lang-card" style="--lang-accent:#795548;" onclick="return handleHomeLanguageClick(event, 'Maithili')"><span class="home-lang-emoji">🌻</span><div class="home-lang-info"><div class="home-lang-native">मैथिली</div><div class="home-lang-name">Maithili · Bihar · 13.6M</div></div><span class="home-lang-arrow">→</span></a>
+      <a href="{{ url_for('learn', lang='Dogri') }}" class="home-lang-card" style="--lang-accent:#EF6C00;" onclick="return handleHomeLanguageClick(event, 'Dogri')"><span class="home-lang-emoji">🎵</span><div class="home-lang-info"><div class="home-lang-native">डोगरी</div><div class="home-lang-name">Dogri · Jammu · 2.6M</div></div><span class="home-lang-arrow">→</span></a>
+      <a href="{{ url_for('learn', lang='Santali') }}" class="home-lang-card" style="--lang-accent:#26A69A;" onclick="return handleHomeLanguageClick(event, 'Santali')"><span class="home-lang-emoji">🍃</span><div class="home-lang-info"><div class="home-lang-native">ᱥᱟᱱᱛᱟᱲᱤ</div><div class="home-lang-name">Santali · Jharkhand · 7.6M</div></div><span class="home-lang-arrow">→</span></a>
+      <a href="{{ url_for('learn', lang='Bodo') }}" class="home-lang-card" style="--lang-accent:#5C6BC0;" onclick="return handleHomeLanguageClick(event, 'Bodo')"><span class="home-lang-emoji">🦋</span><div class="home-lang-info"><div class="home-lang-native">बड़ो</div><div class="home-lang-name">Bodo · Assam · 1.4M</div></div><span class="home-lang-arrow">→</span></a>
     </div>
     <div style="text-align:center;">
-      <a href="{{ url_for('language') }}" class="btn btn-primary">View All 22 Languages →</a>
+      <a href="{{ url_for('language') }}" class="btn btn-primary">Explore &amp; Filter All 22 Languages →</a>
     </div>
   </div>
 </section>
@@ -259,11 +257,25 @@ document.addEventListener("DOMContentLoaded", function () {
 <div class="toast" id="toast"></div>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+<script src="{{ url_for('static', filename='js/nav-auth-sync.js') }}"></script>
 <script src="{{ url_for('static', filename='js/vocab-widget.js') }}"></script>
 <script>
-  function toggleMenu() {
-    const m = document.getElementById('mobileMenu');
-    m.style.display = m.style.display === 'none' ? 'block' : 'none';
+  function handleHomeLanguageClick(event, name) {
+    if (typeof setSelectedLang === 'function') setSelectedLang(name);
+    if (typeof getProgress === 'function' && typeof saveProgress === 'function') {
+      const p = getProgress();
+      if (!p.langsExplored) p.langsExplored = [];
+      if (!p.langsExplored.includes(name)) p.langsExplored.push(name);
+      saveProgress(p);
+    }
+    const isLoggedIn = Boolean(localStorage.getItem('indiclearn_user') && localStorage.getItem('indiclearn_token'));
+    if (!isLoggedIn) {
+      if (event) event.preventDefault();
+      const target = '/learn?lang=' + encodeURIComponent(name);
+      window.location.href = '/login?next=' + encodeURIComponent(target) + '&lang=' + encodeURIComponent(name) + '&msg=learn';
+      return false;
+    }
+    return true;
   }
 </script>
 </body>

@@ -12,6 +12,7 @@ import json
 quiz_bp = Blueprint('quiz', __name__)
 
 @quiz_bp.route('/<int:lesson_id>', methods=['GET'])
+@jwt_required()
 def get_quiz(lesson_id):
     lesson = Lesson.query.get(lesson_id)
     if not lesson:
@@ -23,6 +24,7 @@ def get_quiz(lesson_id):
     })
 
 @quiz_bp.route('/by-language/<int:lang_id>', methods=['GET'])
+@jwt_required()
 def get_by_language(lang_id):
     lang = Language.query.get(lang_id)
     if not lang:
@@ -33,7 +35,7 @@ def get_by_language(lang_id):
     return success([q.to_dict() for q in quizzes])
 
 @quiz_bp.route('/submit', methods=['POST'])
-@jwt_required(optional=True)
+@jwt_required()
 def submit():
     data       = request.get_json() or {}
     answers    = data.get('answers', [])   # [{"quiz_id": 1, "selected": 2}, ...]

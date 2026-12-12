@@ -1,4 +1,5 @@
 from flask import Blueprint, request
+from flask_jwt_extended import jwt_required
 from models.word import Word
 from models.lesson import Lesson
 from models.language import Language
@@ -9,6 +10,7 @@ from utils.helpers import success, error
 word_bp = Blueprint('word', __name__)
 
 @word_bp.route('/search', methods=['GET'])
+@jwt_required()
 def search():
     q    = request.args.get('q', '').strip()
     lang = request.args.get('lang', '')
@@ -29,6 +31,7 @@ def search():
     return success({'words': words, 'count': len(words), 'source': 'database'})
 
 @word_bp.route('/translate', methods=['POST'])
+@jwt_required()
 def translate():
     data     = request.get_json() or {}
     word     = (data.get('word') or '').strip()
@@ -56,15 +59,16 @@ def translate():
 
     # AI fallback
     ai_result = get_word_translation(word, language)
-    if ai_result:
+    if ai_result and not ai_result.get('error'):
         ai_result['source'] = 'ai'
         pron = get_pronunciation_info(ai_result.get('pronunciation', word), language)
         ai_result['pronunciation_info'] = pron
         return success(ai_result)
 
-    return error("Could not translate word. Check API key.", 503)
+    return error((ai_result or {}).get('meaning') or "Could not translate word. Please try again.", 503)
 
 @word_bp.route('/<int:word_id>/pronunciation', methods=['GET'])
+@jwt_required()
 def pronunciation(word_id):
     word = Word.query.get(word_id)
     if not word:

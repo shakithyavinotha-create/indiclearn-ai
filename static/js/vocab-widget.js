@@ -36,7 +36,7 @@
   // ── INJECT CSS ─────────────────────────────────────────────
   const style = document.createElement('style');
   style.textContent = `
-  #vw-fab{position:fixed;bottom:28px;right:28px;z-index:9998;
+  #vw-fab{position:fixed;bottom:28px;right:28px;z-index:900;
     width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#FF6B35,#FF9A6C);
     border:none;cursor:pointer;box-shadow:0 4px 20px rgba(255,107,53,.45);
     display:flex;align-items:center;justify-content:center;font-size:24px;
@@ -47,7 +47,7 @@
     font-weight:700;display:flex;align-items:center;justify-content:center;
     font-family:sans-serif;border:2px solid white;}
 
-  #vw-panel{position:fixed;bottom:100px;right:28px;z-index:9999;
+  #vw-panel{position:fixed;bottom:100px;right:28px;z-index:950;
     width:400px;max-height:620px;background:#fff;border-radius:20px;
     box-shadow:0 12px 48px rgba(0,0,0,.18);border:1px solid #E8EAED;
     display:none;flex-direction:column;overflow:hidden;
@@ -253,6 +253,11 @@
 
   // ── TOGGLE ─────────────────────────────────────────────────
   window.vwToggle = function() {
+    const isLoggedIn = Boolean(localStorage.getItem('indiclearn_user') && localStorage.getItem('indiclearn_token'));
+    if (!isLoggedIn) {
+      window.location.href = '/login?next=' + encodeURIComponent('/vocab-chat') + '&msg=learn';
+      return;
+    }
     isOpen = !isOpen;
     const panel = document.getElementById('vw-panel');
     panel.style.display = isOpen ? 'flex' : 'none';
@@ -320,21 +325,26 @@
 
   // ── AI CALL — hits OUR backend only (never Google directly) ─
   async function vwCallAI(word, lang, lesson) {
-    // The backend (services/ai_service.py) holds GEMINI_API_KEY and
-    // proxies to Gemini server-side. If your blueprint is registered
-    // with a different url_prefix in app.py, update the path below.
+    const token = localStorage.getItem('indiclearn_token') || '';
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+
     const res = await fetch('/api/chatbot/translate', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
+      credentials: 'same-origin',
       body: JSON.stringify({ word: word, language: lang.name })
     });
+
+    if (res.status === 401) {
+      window.location.href = '/login?next=' + encodeURIComponent('/vocab-chat') + '&msg=learn';
+      throw new Error('Please login or register to start learning.');
+    }
 
     let data;
     try {
       data = await res.json();
     } catch (e) {
-      // Backend returned non-JSON (e.g. a raw 500/HTML error page) —
-      // don't let a JSON.parse crash bubble up as a confusing error.
       throw new Error(`Server error (HTTP ${res.status}). Please try again.`);
     }
 
@@ -342,8 +352,6 @@
       throw new Error(data.message || data.error || 'Translation failed. Please try again.');
     }
 
-    // backend's success() helper wraps the payload as { success:true, data:{...} }
-    // fall back to the raw object in case the shape is flat
     return data.data || data;
   }
 

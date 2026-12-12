@@ -76,8 +76,22 @@ function updateResultCount(count) {
   if (el) el.textContent = `Showing ${count} of ${allLanguages.length} languages`;
 }
 
+function isUserAuthenticated() {
+  return Boolean(localStorage.getItem('indiclearn_user') && localStorage.getItem('indiclearn_token'));
+}
+
+function redirectToLoginForLanguage(name) {
+  setSelectedLang(name);
+  const nextUrl = '/learn?lang=' + encodeURIComponent(name);
+  window.location.href = '/login?next=' + encodeURIComponent(nextUrl) + '&lang=' + encodeURIComponent(name) + '&msg=learn';
+}
+
 function selectLanguage(name) {
   setSelectedLang(name);
+  if (!isUserAuthenticated()) {
+    redirectToLoginForLanguage(name);
+    return;
+  }
   const p = getProgress();
   if (!p.langsExplored) p.langsExplored = [];
   if (!p.langsExplored.includes(name)) p.langsExplored.push(name);
@@ -85,18 +99,22 @@ function selectLanguage(name) {
   renderLanguages(allLanguages);
   showToast('🌍 Now learning ' + name + '! Let\'s go!');
   checkBadges && checkBadges();
-  setTimeout(() => window.location.href='/learn', 1200);
+  setTimeout(() => window.location.href='/learn?lang=' + encodeURIComponent(name), 700);
 }
 
 async function openLangModal(id) {
   const lang = allLanguages.find(l => l.id===id);
   if (!lang) return;
+  if (!isUserAuthenticated()) {
+    redirectToLoginForLanguage(lang.name);
+    return;
+  }
   document.getElementById('modalNative').textContent = lang.native;
   document.getElementById('modalName').textContent = lang.name+' · '+lang.region+' · '+lang.speakers+' speakers';
   document.getElementById('modalEmoji').textContent = lang.emoji;
   document.getElementById('modalGreetings').innerHTML = `
     <h4 style="font-weight:700;color:var(--text);margin-bottom:12px;font-size:.9rem;">🙏 Essential Greetings</h4>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;">
+    <div class="modal-greetings-grid">
       ${lang.greetings.map(g=>`
         <div style="background:white;border-radius:10px;padding:12px;border:1px solid var(--border);text-align:center;cursor:pointer;" onclick="speak('${g.transliteration}')">
           <div style="font-size:1.2rem;font-weight:700;color:${lang.color};">${g.word}</div>
@@ -107,7 +125,7 @@ async function openLangModal(id) {
     </div>`;
   document.getElementById('modalVocab').innerHTML = `
     <h4 style="font-weight:700;color:var(--text);margin-bottom:12px;font-size:.9rem;">📝 Basic Vocabulary</h4>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+    <div class="modal-vocab-grid">
       ${lang.vocabulary.map(v=>`
         <div style="background:var(--bg);border-radius:10px;padding:10px;border:1px solid var(--border);text-align:center;cursor:pointer;" onclick="speak('${v.transliteration}')">
           <div style="font-size:1.1rem;font-weight:700;color:var(--text);">${v.word}</div>

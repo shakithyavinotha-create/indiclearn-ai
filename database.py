@@ -1,4 +1,5 @@
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy.exc import IntegrityError
 
 db = SQLAlchemy()
 
@@ -7,6 +8,7 @@ def init_db(app):
 
     with app.app_context():
         db.create_all()
+        _seed_languages()
 
 def _seed_languages():
     from models.language import Language
@@ -49,5 +51,8 @@ def _seed_languages():
                 speakers=lang[7]
             ))
 
-        db.session.commit()
-        print("✅ Languages seeded!")
+        try:
+            db.session.commit()
+            print("✅ Languages seeded!")
+        except IntegrityError:
+            db.session.rollback()

@@ -1,4 +1,5 @@
 from flask import Blueprint, request
+from flask_jwt_extended import jwt_required
 from models.language import Language
 from models.lesson import Lesson
 from utils.helpers import success, error
@@ -24,6 +25,7 @@ def get_one(lang_id):
     return success(lang.to_dict())
 
 @lang_bp.route('/<int:lang_id>/lessons', methods=['GET'])
+@jwt_required()
 def get_lessons(lang_id):
     lang = Language.query.get(lang_id)
     if not lang:

@@ -342,7 +342,7 @@ function renderMatch(wrap, q, pct) {
       <div style="text-align:center;font-size:.85rem;color:var(--muted);margin-bottom:18px;">
         Tap a word, then tap its matching meaning.
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px;margin:0 auto;">
+      <div class="quiz-match-grid">
         <div style="display:flex;flex-direction:column;gap:10px;">
           ${leftOrder.map(pi => `
             <button class="quiz-option" id="ml-${pi}" onclick="selectMatchLeft(${pi})">

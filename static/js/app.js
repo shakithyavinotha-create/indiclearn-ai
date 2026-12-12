@@ -13,6 +13,14 @@ function saveProgress(p) {
 
 // ---- Language Preference ----
 function getSelectedLang() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const urlLang = (params.get('lang') || '').trim();
+    if (urlLang) {
+      localStorage.setItem('indiclearn_lang', urlLang);
+      return urlLang;
+    }
+  } catch (e) {}
   return localStorage.getItem('indiclearn_lang') || 'Hindi';
 }
 
@@ -78,19 +86,35 @@ function getLanguagesExplored() {
   return Object.keys(p.completedLessons).filter(lang => (p.completedLessons[lang] || []).length > 0);
 }
 
-// ---- Load Languages JSON ----
+// ---- Load Languages (API + rich metadata, no 404 JSON fetch) ----
 let _langsCache = null;
 async function loadLanguages() {
   if (_langsCache) return _langsCache;
+  const base = getFallbackLanguages();
   try {
-    const res  = await fetch('data/languages.json');
-    const json = await res.json();
-    _langsCache = json.languages;
-    return _langsCache;
-  } catch(e) {
-    console.warn('languages.json load failed, using fallback');
-    return getFallbackLanguages();
+    const res = await fetch('/api/languages');
+    if (res.ok) {
+      const json = await res.json();
+      if (json.success && Array.isArray(json.data) && json.data.length) {
+        const byName = new Map(base.map(l => [l.name, l]));
+        _langsCache = json.data.map(dbLang => {
+          const meta = byName.get(dbLang.name) || {};
+          return {
+            ...meta,
+            ...dbLang,
+            greetings: meta.greetings || [],
+            vocabulary: meta.vocabulary || [],
+            quiz: meta.quiz || []
+          };
+        });
+        return _langsCache;
+      }
+    }
+  } catch (e) {
+    console.warn('API /api/languages unavailable, using local language catalog');
   }
+  _langsCache = base;
+  return _langsCache;
 }
 
 // ---- Fallback language list (minimal, AI fills words) ----
@@ -230,16 +254,6 @@ function checkBadges() {
     saveProgress(p);
   }
 }
-function getAllCompletedLessonsWithLang() {
-  let p = getProgress();
-  p = _migrateCompletedLessonsIfNeeded(p);
-  const result = [];
-  Object.entries(p.completedLessons).forEach(([lang, arr]) => {
-    arr.forEach(id => result.push({ lang, id }));
-  });
-  return result;
-}
-
 function getAllCompletedLessonsWithLang() {
   let p = getProgress();
   p = _migrateCompletedLessonsIfNeeded(p);

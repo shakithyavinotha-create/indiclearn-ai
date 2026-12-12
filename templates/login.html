@@ -29,12 +29,54 @@
 </head>
 <body>
 
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="{{ url_for('home') }}" class="nav-logo"><div class="logo-icon">🪔</div>IndicLearn <span>AI</span></a>
+    <div class="nav-links">
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('language') }}">Languages</a>
+      <a href="{{ url_for('learn') }}">Learn</a>
+      <a href="{{ url_for('quiz') }}">Quiz</a>
+      <a href="{{ url_for('progress') }}">Progress</a>
+      <a href="{{ url_for('vocab_chat') }}">Vocabulary</a>
+      <a href="{{ url_for('about') }}">About</a>
+    </div>
+    <div class="nav-btns">
+      <a href="{{ url_for('login') }}" class="btn btn-outline" id="loginBtnNav">Login</a>
+      <button class="btn btn-outline" id="logoutBtnNav" style="display:none;">Logout</button>
+      <a href="{{ url_for('language') }}" class="btn btn-primary nav-cta-desktop">Start Free →</a>
+      <button class="hamburger" onclick="toggleMenu()" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+  <div id="mobileMenu">
+    <a href="{{ url_for('home') }}">🏠 Home</a>
+    <a href="{{ url_for('language') }}">🌍 Languages</a>
+    <a href="{{ url_for('learn') }}">📚 Learn</a>
+    <a href="{{ url_for('quiz') }}">🎯 Quiz</a>
+    <a href="{{ url_for('progress') }}">📊 Progress</a>
+    <a href="{{ url_for('vocab_chat') }}" style="color:var(--primary);">💬 Vocabulary AI</a>
+    <a href="{{ url_for('about') }}">ℹ️ About</a>
+    <div class="mobile-menu-actions">
+      <a href="{{ url_for('login') }}" class="btn btn-outline" id="mobileLoginBtn">Login</a>
+      <button class="btn btn-outline" id="mobileLogoutBtn" style="display:none;">Logout</button>
+      <a href="{{ url_for('language') }}" class="btn btn-primary">Start Free →</a>
+    </div>
+  </div>
+</nav>
+
 <div class="login-wrap">
   <div class="login-card">
-    <div style="text-align:center;margin-bottom:24px;">
+    <div id="nextNotice" style="display:none;background:#FFF3EE;border:1px solid #FF6B3544;color:#C2410C;border-radius:10px;padding:10px 14px;font-size:.82rem;font-weight:600;margin-bottom:18px;text-align:center;">
+      🔒 Please login or register to start learning.
+    </div>
+    <div style="text-align:center;margin-bottom:20px;">
       <div style="font-size:2.5rem;margin-bottom:8px;">🪔</div>
       <h2 style="font-size:1.4rem;font-weight:800;margin-bottom:4px;">Welcome to IndicLearn AI</h2>
-      <p style="color:var(--muted);font-size:.88rem;">Sign in to save your progress across devices</p>
+      <p style="color:var(--muted);font-size:.88rem;">Sign in or register to unlock lessons, quizzes, and AI tutoring</p>
+    </div>
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabLoginBtn" onclick="switchTab('login')">Sign In</button>
+      <button type="button" class="tab-btn" id="tabRegisterBtn" onclick="switchTab('register')">Register</button>
     </div>
 
     <!-- LOGIN FORM -->
@@ -88,7 +130,11 @@
           <option>Tamil</option><option selected>Hindi</option><option>Telugu</option>
           <option>Kannada</option><option>Malayalam</option><option>Bengali</option>
           <option>Marathi</option><option>Gujarati</option><option>Punjabi</option>
-          <option>Urdu</option><option>Sanskrit</option><option>Nepali</option>
+          <option>Odia</option><option>Assamese</option><option>Urdu</option>
+          <option>Sanskrit</option><option>Konkani</option><option>Manipuri</option>
+          <option>Nepali</option><option>Kashmiri</option><option>Sindhi</option>
+          <option>Maithili</option><option>Dogri</option><option>Santali</option>
+          <option>Bodo</option>
         </select>
       </div>
       <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px;" id="registerBtn">
@@ -104,12 +150,58 @@
 <div class="toast" id="toast"></div>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+<script src="{{ url_for('static', filename='js/nav-auth-sync.js') }}"></script>
 <script>
   let selectedAvatar = '😊';
+
+  function getSelectedLangFromParams() {
+    const params = new URLSearchParams(window.location.search);
+    const directLang = (params.get('lang') || '').trim();
+    if (directLang) return directLang;
+    const next = params.get('next') || '';
+    if (next.includes('lang=')) {
+      try {
+        const nextUrl = new URL(next, window.location.origin);
+        return (nextUrl.searchParams.get('lang') || '').trim();
+      } catch (e) {}
+    }
+    return '';
+  }
+
+  function getSafeNextUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const next = params.get('next') || '';
+    if (next.startsWith('/') && !next.startsWith('//')) return next;
+    const lang = getSelectedLangFromParams();
+    if (lang) return '/learn?lang=' + encodeURIComponent(lang);
+    return '/learn';
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const langFromParams = getSelectedLangFromParams();
+    if (langFromParams) {
+      localStorage.setItem('indiclearn_lang', langFromParams);
+      const regLangSel = document.getElementById('regLanguage');
+      if (regLangSel) {
+        const opt = Array.from(regLangSel.options).find(o => o.value === langFromParams || o.text === langFromParams);
+        if (opt) regLangSel.value = opt.value;
+      }
+    }
+    if (params.get('next') || params.get('lang') || params.get('msg')) {
+      const notice = document.getElementById('nextNotice');
+      if (notice) {
+        notice.textContent = '🔒 Please login or register to start learning.';
+        notice.style.display = 'block';
+      }
+    }
+  });
 
   function switchTab(tab) {
     document.getElementById('loginForm').style.display    = tab==='login'    ? 'block':'none';
     document.getElementById('registerForm').style.display = tab==='register' ? 'block':'none';
+    document.getElementById('tabLoginBtn')?.classList.toggle('active', tab==='login');
+    document.getElementById('tabRegisterBtn')?.classList.toggle('active', tab==='register');
   }
 
   function selectAvatar(el) {
@@ -155,14 +247,15 @@
     if (res.success) {
       clearStalePreviousAccountData();
       localStorage.setItem('indiclearn_user', JSON.stringify(res.data.user));
-      if (res.data.user.language) localStorage.setItem('indiclearn_lang', res.data.user.language);
+      const preservedLang = getSelectedLangFromParams();
+      if (preservedLang) {
+        localStorage.setItem('indiclearn_lang', preservedLang);
+      } else if (res.data.user.language) {
+        localStorage.setItem('indiclearn_lang', res.data.user.language);
+      }
       showToast('✅ Welcome back, ' + res.data.user.username + '!');
-      // If the user was redirected here from a protected page (e.g. they
-      // clicked "Start Learning" while logged out), ?next=/that/page is
-      // set — send them back there. Otherwise default to /language.
-      const params = new URLSearchParams(window.location.search);
-      const next = params.get('next') || '/language';
-      setTimeout(() => window.location.href = next, 1200);
+      const next = getSafeNextUrl();
+      setTimeout(() => window.location.href = next, 800);
     } else {
       showToast('❌ ' + res.message);
     }
@@ -192,10 +285,12 @@
     if (res.success) {
       clearStalePreviousAccountData();
       localStorage.setItem('indiclearn_user', JSON.stringify(res.data.user));
-      localStorage.setItem('indiclearn_lang', language);
+      const preservedLang = getSelectedLangFromParams();
+      localStorage.setItem('indiclearn_lang', preservedLang || language);
       typeof triggerConfetti==='function' && triggerConfetti();
       showToast('🎉 Welcome to IndicLearn AI, ' + username + '!');
-      setTimeout(()=>window.location.href='/language',1400);
+      const next = getSafeNextUrl();
+      setTimeout(() => window.location.href = next, 900);
     } else {
       showToast('❌ ' + res.message);
     }

@@ -28,25 +28,29 @@ async function sendChat() {
 }
 
 async function callMayur(msg, lang, history) {
-  const system = `You are Mayur, an expert AI language tutor specializing in Indian languages. 
-You are currently teaching ${lang}. 
-Always respond in a friendly, encouraging tone. 
-When explaining words, provide: the word in ${lang} script, pronunciation, meaning, and an example sentence.
-Keep responses concise and beginner-friendly.`;
+  const token = localStorage.getItem('indiclearn_token') || '';
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
 
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
+  const res = await fetch('/api/chatbot/chat', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers,
+    credentials: 'same-origin',
     body: JSON.stringify({
-      model: 'claude-sonnet-4-6',
-      max_tokens: 500,
-      system,
-      messages: history.slice(-10)
+      message: msg,
+      language: lang,
+      history: history.slice(-10)
     })
   });
+  if (res.status === 401) {
+    window.location.href = '/login?next=' + encodeURIComponent(window.location.pathname + window.location.search) + '&msg=learn';
+    throw new Error('Please login or register to start learning.');
+  }
   const data = await res.json();
-  if (data.error) throw new Error(data.error.message);
-  return data.content.map(c => c.text || '').join('');
+  if (!res.ok || data.success === false) {
+    throw new Error(data.message || data.error || 'AI tutor unavailable');
+  }
+  return data.data?.reply || data.reply || "Sorry, I couldn't respond right now.";
 }
 
 function appendChatMsg(role, text) {
@@ -106,10 +110,19 @@ function updateTutorLang() {
   }
 }
 
-// Initial greeting
-document.addEventListener('DOMContentLoaded', () => {
+// Initial greeting + sync language dropdown
+document.addEventListener('DOMContentLoaded', async () => {
   const lang = getSelectedLang();
+  const sel = document.getElementById('tutorLangSelect');
+  if (sel && typeof getFallbackLanguages === 'function') {
+    const langs = getFallbackLanguages();
+    sel.innerHTML = langs.map(l =>
+      `<option value="${l.name}" ${l.name === lang ? 'selected' : ''}>${l.name}</option>`
+    ).join('');
+  } else if (sel) {
+    sel.value = lang;
+  }
   setTimeout(() => {
     appendChatMsg('ai', `Namaste! 🙏 I'm <strong>Mayur</strong>, your AI language tutor. I'm ready to help you learn <strong>${lang}</strong>! Ask me about any word, phrase, or grammar rule.`);
-  }, 500);
+  }, 400);
 });

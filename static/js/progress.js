@@ -24,15 +24,89 @@ const BADGES_CONFIG = [
 let currentProgress = null;
 
 async function initProgressPage() {
+  await loadUserProfile();
   currentProgress = await fetchProgress();
   renderProgress(currentProgress);
 }
 
+async function loadUserProfile() {
+  const card = document.getElementById('profileCard');
+  if (!card || typeof Auth === 'undefined') return;
+  try {
+    const res = await Auth.me();
+    if (res && res.success && res.data) {
+      const u = res.data;
+      localStorage.setItem('indiclearn_user', JSON.stringify(u));
+      const avEl = document.getElementById('profileAvatar');
+      const nameEl = document.getElementById('profileUsername');
+      const emailEl = document.getElementById('profileEmail');
+      const langEl = document.getElementById('profileLang');
+      if (avEl) avEl.textContent = u.avatar || '😊';
+      if (nameEl) nameEl.textContent = u.username || 'Learner';
+      if (emailEl) emailEl.textContent = u.email || '';
+      if (langEl) langEl.textContent = 'Learning ' + (u.language || getSelectedLang());
+      await populateProfileEditForm(u);
+      card.style.display = 'flex';
+    }
+  } catch (e) {
+    console.warn('Could not load user profile:', e);
+  }
+}
+
+async function populateProfileEditForm(u) {
+  const userIn = document.getElementById('editUsername');
+  const langSel = document.getElementById('editLanguage');
+  const avSel = document.getElementById('editAvatar');
+  if (userIn) userIn.value = u.username || '';
+  if (avSel) avSel.value = u.avatar || '😊';
+  if (langSel && typeof loadLanguages === 'function') {
+    const langs = await loadLanguages();
+    langSel.innerHTML = langs.map(l =>
+      `<option value="${l.name}" ${l.name === (u.language || 'Hindi') ? 'selected' : ''}>${l.emoji || ''} ${l.name}</option>`
+    ).join('');
+  }
+}
+
+function toggleProfileEdit() {
+  const form = document.getElementById('profileEditForm');
+  if (!form) return;
+  form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+async function saveUserProfile(e) {
+  e.preventDefault();
+  const btn = document.getElementById('saveProfileBtn');
+  const username = document.getElementById('editUsername')?.value.trim();
+  const language = document.getElementById('editLanguage')?.value;
+  const avatar = document.getElementById('editAvatar')?.value;
+  if (!username) {
+    showToast('Username cannot be empty');
+    return;
+  }
+  if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+  try {
+    const res = await Auth.updateProfile({ username, language, avatar });
+    if (res && res.success && res.data) {
+      localStorage.setItem('indiclearn_user', JSON.stringify(res.data));
+      if (res.data.language) setSelectedLang(res.data.language);
+      await loadUserProfile();
+      toggleProfileEdit();
+      showToast('✅ Profile updated!');
+    } else {
+      showToast('❌ ' + (res?.message || 'Could not update profile'));
+    }
+  } catch (err) {
+    showToast('❌ Network error updating profile');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '💾 Save Profile'; }
+  }
+}
+
 async function fetchProgress() {
-  if (typeof Auth !== 'undefined' && Auth.isLoggedIn()) {
+  if (typeof ProgressAPI !== 'undefined') {
     const res = await ProgressAPI.get();
-    if (res.success) return normalizeBackendProgress(res.data);
-    console.warn('Progress API failed, falling back to localStorage:', res.message);
+    if (res && res.success) return normalizeBackendProgress(res.data);
+    console.warn('Progress API failed, falling back to localStorage:', res?.message);
   }
   return normalizeLocalProgress(getProgress());
 }
@@ -161,7 +235,7 @@ function renderCompletedLessons(completed) {
   const list = document.getElementById('completed-list');
   if (!list) return;
   if (!completed.length) {
-    list.innerHTML = '<p style="color:var(--muted);font-size:.88rem;">No lessons completed yet. <a href="learn.html" style="color:var(--primary);font-weight:700;">Start learning! →</a></p>';
+    list.innerHTML = '<p style="color:var(--muted);font-size:.88rem;">No lessons completed yet. <a href="/learn" style="color:var(--primary);font-weight:700;">Start learning! →</a></p>';
     return;
   }
   const LESSON_NAMES = {
@@ -177,7 +251,7 @@ function renderCompletedLessons(completed) {
   const sorted = [...completed].sort((x,y) => x.lang.localeCompare(y.lang));
 
   list.innerHTML = sorted.map(({lang, id}) => `
-    <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg);border-radius:10px;border:1px solid var(--border);">
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg);border-radius:10px;border:1px solid var(--border);flex-wrap:wrap;">
       <span style="width:10px;height:10px;border-radius:50%;background:${LEVEL_COLOR[id[0]]||'#10B981'};flex-shrink:0;"></span>
       <span style="font-size:.85rem;font-weight:600;color:var(--text);">${LESSON_NAMES[id]||id}</span>
       <span style="font-size:.7rem;background:#EDE9FE;color:#5B21B6;padding:2px 8px;border-radius:10px;font-weight:700;">${lang}</span>

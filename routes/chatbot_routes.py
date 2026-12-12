@@ -15,6 +15,7 @@ touches this layer (or the frontend).
 """
 
 from flask import Blueprint, request
+from flask_jwt_extended import jwt_required
 from services.ai_service import chat_with_tutor, get_word_translation
 from utils.helpers import success, error
 
@@ -22,6 +23,7 @@ chatbot_bp = Blueprint('chatbot', __name__)
 
 
 @chatbot_bp.route('/chat', methods=['POST'])
+@jwt_required()
 def chat():
     """Multi-turn chat with Mayur. Answers ANY message — greetings,
     general knowledge, coding, maths, science, history, tech — as well
@@ -47,6 +49,7 @@ def chat():
 
 
 @chatbot_bp.route('/translate', methods=['POST'])
+@jwt_required()
 def translate():
     """Translate a single English word into the selected language,
     returning native script, pronunciation, meaning, example, and usage."""

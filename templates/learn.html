@@ -10,7 +10,8 @@
     body{font-family:'Poppins',sans-serif;}
     .ai-tutor-bubble{background:linear-gradient(135deg,#1A1D2E,#2D3561);border-radius:20px;padding:28px;color:white;margin-bottom:36px;display:flex;gap:18px;align-items:flex-start;}
     .tutor-icon{font-size:2.5rem;flex-shrink:0;}
-    .level-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;}
+    .level-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;}
+    @media(max-width:480px){.level-cards{grid-template-columns:1fr;}.level-card{padding:24px 20px;}}
     .level-card{background:white;border-radius:20px;padding:32px;border:2px solid var(--border);transition:all .3s;text-decoration:none;color:inherit;display:flex;flex-direction:column;}
     .level-card:hover{transform:translateY(-6px);box-shadow:0 12px 32px rgba(0,0,0,.12);}
     .level-card .lc-icon{font-size:3rem;margin-bottom:14px;}
@@ -36,21 +37,28 @@
       <a href="{{ url_for('quiz') }}">Quiz</a>
       <a href="{{ url_for('progress') }}">Progress</a>
       <a href="{{ url_for('vocab_chat') }}">Vocabulary</a>
+      <a href="{{ url_for('about') }}">About</a>
     </div>
     <div class="nav-btns">
       <a href="{{ url_for('login') }}" class="btn btn-outline" id="loginBtnNav">Login</a>
       <button class="btn btn-outline" id="logoutBtnNav" style="display:none;">Logout</button>
-      <a href="{{ url_for('language') }}" class="btn btn-primary">Start Free →</a>
-      <button class="hamburger" onclick="toggleMenu()">☰</button>
+      <a href="{{ url_for('language') }}" class="btn btn-primary nav-cta-desktop">Start Free →</a>
+      <button class="hamburger" onclick="toggleMenu()" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
     </div>
   </div>
-  <div id="mobileMenu" style="display:none;background:white;border-top:1px solid var(--border);padding:16px 24px;">
-    <a href="{{ url_for('home') }}" style="display:block;padding:10px;font-weight:600;">🏠 Home</a>
-    <a href="{{ url_for('language') }}" style="display:block;padding:10px;font-weight:600;">🌍 Languages</a>
-    <a href="{{ url_for('learn') }}" style="display:block;padding:10px;font-weight:600;">📚 Learn</a>
-    <a href="{{ url_for('quiz') }}" style="display:block;padding:10px;font-weight:600;">🎯 Quiz</a>
-    <a href="{{ url_for('progress') }}" style="display:block;padding:10px;font-weight:600;">📊 Progress</a>
-    <a href="{{ url_for('vocab_chat') }}" style="display:block;padding:10px;font-weight:600;color:var(--primary);">💬 Vocabulary AI</a>
+  <div id="mobileMenu">
+    <a href="{{ url_for('home') }}">🏠 Home</a>
+    <a href="{{ url_for('language') }}">🌍 Languages</a>
+    <a href="{{ url_for('learn') }}" class="active">📚 Learn</a>
+    <a href="{{ url_for('quiz') }}">🎯 Quiz</a>
+    <a href="{{ url_for('progress') }}">📊 Progress</a>
+    <a href="{{ url_for('vocab_chat') }}" style="color:var(--primary);">💬 Vocabulary AI</a>
+    <a href="{{ url_for('about') }}">ℹ️ About</a>
+    <div class="mobile-menu-actions">
+      <a href="{{ url_for('login') }}" class="btn btn-outline" id="mobileLoginBtn">Login</a>
+      <button class="btn btn-outline" id="mobileLogoutBtn" style="display:none;">Logout</button>
+      <a href="{{ url_for('language') }}" class="btn btn-primary">Start Free →</a>
+    </div>
   </div>
 </nav>
 
@@ -76,20 +84,20 @@
     </div>
 
     <!-- XP + STREAK BAR -->
-    <div style="background:white;border-radius:16px;padding:20px 24px;margin-bottom:36px;border:1px solid var(--border);display:flex;gap:28px;flex-wrap:wrap;align-items:center;">
-      <div style="display:flex;align-items:center;gap:10px;">
+    <div class="xp-bar-card">
+      <div class="xp-stat-item">
         <span style="font-size:1.6rem;">⚡</span>
         <div><div style="font-size:1.3rem;font-weight:800;color:var(--primary)" id="xpDisplay">0 XP</div><div style="font-size:0.75rem;color:var(--muted)">Total Points</div></div>
       </div>
-      <div style="display:flex;align-items:center;gap:10px;">
+      <div class="xp-stat-item">
         <span style="font-size:1.6rem;">🔥</span>
         <div><div style="font-size:1.3rem;font-weight:800;color:#EF4444" id="streakDisplay">0</div><div style="font-size:0.75rem;color:var(--muted)">Day Streak</div></div>
       </div>
-      <div style="display:flex;align-items:center;gap:10px;">
+      <div class="xp-stat-item">
         <span style="font-size:1.6rem;">📚</span>
         <div><div style="font-size:1.3rem;font-weight:800;color:var(--success)" id="lessonsDisplay">0</div><div style="font-size:0.75rem;color:var(--muted)">Lessons Done</div></div>
       </div>
-      <div style="flex:1;min-width:180px;">
+      <div class="xp-progress-wrap">
         <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.82rem;font-weight:600;color:var(--muted);">
           <span>Overall Progress</span><span id="progressPct">0%</span>
         </div>
@@ -181,6 +189,7 @@
 
 <div class="toast" id="toast"></div>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
 <script src="{{ url_for('static', filename='js/nav-auth-sync.js') }}"></script>
 <script src="{{ url_for('static', filename='js/lesson-data.js') }}"></script>
 <script src="{{ url_for('static', filename='js/ai-tutor.js') }}"></script>

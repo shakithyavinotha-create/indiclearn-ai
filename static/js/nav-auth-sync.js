@@ -1,44 +1,76 @@
-// ===== nav-auth-sync.js — Keeps navbar Login/Logout in sync on EVERY page =====
+// ===== nav-auth-sync.js — Navbar Login/Logout sync + Responsive Mobile Menu =====
+function toggleMenu() {
+  const m = document.getElementById("mobileMenu");
+  if (!m) return;
+  const isOpen = m.classList.toggle("open");
+  m.style.display = isOpen ? "block" : "none";
+  const btn = document.querySelector(".hamburger");
+  if (btn) btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+}
+
+window.toggleMenu = toggleMenu;
+
 document.addEventListener("DOMContentLoaded", function () {
   const loginBtn = document.getElementById("loginBtnNav");
   const logoutBtn = document.getElementById("logoutBtnNav");
-  if (!loginBtn || !logoutBtn) return; // page has no nav auth buttons
+  const mobileLoginBtn = document.getElementById("mobileLoginBtn");
+  const mobileLogoutBtn = document.getElementById("mobileLogoutBtn");
 
   const user = localStorage.getItem("indiclearn_user");
+  const isLoggedIn = Boolean(user);
 
-  if (user) {
-    loginBtn.style.display = "none";
-    logoutBtn.style.display = "inline-block";
-  } else {
-    loginBtn.style.display = "inline-block";
-    logoutBtn.style.display = "none";
+  if (loginBtn && logoutBtn) {
+    loginBtn.style.display = isLoggedIn ? "none" : "inline-flex";
+    logoutBtn.style.display = isLoggedIn ? "inline-flex" : "none";
   }
 
-  logoutBtn.addEventListener("click", async function () {
-    // Clear the server-side JWT cookie too, so protected page routes
-    // (language/learn/quiz/progress) stop being accessible immediately —
-    // not just the navbar UI.
+  if (mobileLoginBtn && mobileLogoutBtn) {
+    mobileLoginBtn.style.display = isLoggedIn ? "none" : "inline-flex";
+    mobileLogoutBtn.style.display = isLoggedIn ? "inline-flex" : "none";
+  }
+
+  async function performLogout() {
     try {
       await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
     } catch (e) {
-      // even if this fails (e.g. server down), still clear local state below
+      // ignore network failure and clear local state anyway
     }
 
     localStorage.removeItem("indiclearn_user");
     localStorage.removeItem("indiclearn_token");
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
-
-    // FIX: progress (completed lessons, XP, streak, badges) was never
-    // being cleared on logout. Since it's stored under one global
-    // localStorage key ('indiclearn_progress') rather than per-account,
-    // the next person to log in on this browser would still see the
-    // previous account's Beginner/Intermediate/Advanced progress. Clear
-    // it here so every fresh login starts from a clean slate.
     localStorage.removeItem("indiclearn_progress");
     localStorage.removeItem("indiclearn_lang");
 
-    alert("Logged out successfully!");
-    window.location.replace("/login");
+    if (typeof showToast === "function") {
+      showToast("Logged out successfully!");
+    }
+    window.location.replace("/");
+  }
+
+  if (logoutBtn) logoutBtn.addEventListener("click", performLogout);
+  if (mobileLogoutBtn) mobileLogoutBtn.addEventListener("click", performLogout);
+
+  // Close mobile menu when clicking outside or pressing Escape
+  document.addEventListener("click", function (e) {
+    const m = document.getElementById("mobileMenu");
+    const nav = document.querySelector(".navbar");
+    if (m && m.classList.contains("open") && nav && !nav.contains(e.target)) {
+      m.classList.remove("open");
+      m.style.display = "none";
+      const btn = document.querySelector(".hamburger");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      const m = document.getElementById("mobileMenu");
+      if (m && m.classList.contains("open")) {
+        m.classList.remove("open");
+        m.style.display = "none";
+      }
+    }
   });
 });

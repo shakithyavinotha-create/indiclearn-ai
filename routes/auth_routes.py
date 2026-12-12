@@ -1,3 +1,4 @@
+import re
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import (
     create_access_token, jwt_required, get_jwt_identity,
@@ -10,6 +11,10 @@ from utils.helpers import success, error
 
 auth_bp = Blueprint('auth', __name__)
 
+# Standard email validation
+EMAIL_REGEX = re.compile(r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$')
+
+
 @auth_bp.route('/register', methods=['POST'])
 def register():
     data = request.get_json() or {}
@@ -21,6 +26,10 @@ def register():
 
     if not username or not email or not password:
         return error("Username, email and password are required")
+
+    if not EMAIL_REGEX.match(email):
+        return error("Please enter a valid email address (e.g. name@example.com)")
+
     if len(password) < 6:
         return error("Password must be at least 6 characters")
     if User.query.filter_by(email=email).first():
@@ -85,6 +94,7 @@ def me():
     if not user:
         return error("User not found", 404)
     return success(user.to_dict())
+
 
 @auth_bp.route('/me', methods=['PUT'])
 @jwt_required()
